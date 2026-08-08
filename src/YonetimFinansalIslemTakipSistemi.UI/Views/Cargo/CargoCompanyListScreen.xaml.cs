@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using YonetimFinansalIslemTakipSistemi.Application.Features.CargoCompany.Commands.DeleteCargoCompany;
+using YonetimFinansalIslemTakipSistemi.Application.Features.CargoCompany.Queries.GetCargoCompanyList;
 using YonetimFinansalIslemTakipSistemi.Application.Interfaces.Services;
 using YonetimFinansalIslemTakipSistemi.Domain.Enums;
 using YonetimFinansalIslemTakipSistemi.UI.Abstractions;
@@ -43,10 +44,20 @@ public partial class CargoCompanyListScreen : UserControl
         ScreenData.Bind(this, () => _vm.LoadAsync());
     }
 
+    /// <summary>
+    /// Listeyi tazeler ve seçili kargo firmasıyla kaydırma konumunu korur
+    /// (Faz G9).
+    /// </summary>
+    private Task ReloadAsync() =>
+        ScreenData.RefreshPreservingSelectionAsync(
+            MainGrid,
+            item => (item as CargoCompanyDto)?.Id,
+            () => _vm.LoadAsync());
+
     private async void NewButton_Click(object sender, RoutedEventArgs e)
     {
         var form = new CargoCompanyEditWindow(_services) { Owner = HostWindow };
-        if (form.ShowDialog() == true) await _vm.LoadAsync();
+        if (form.ShowDialog() == true) await ReloadAsync();
     }
 
     private async void EditButton_Click(object sender, RoutedEventArgs e)
@@ -54,7 +65,7 @@ public partial class CargoCompanyListScreen : UserControl
         if (_vm.Selected is null) return;
         var form = new CargoCompanyEditWindow(_services) { Owner = HostWindow };
         form.InitializeForEdit(_vm.Selected);
-        if (form.ShowDialog() == true) await _vm.LoadAsync();
+        if (form.ShowDialog() == true) await ReloadAsync();
     }
 
     private async void DeleteButton_Click(object sender, RoutedEventArgs e)
@@ -76,7 +87,7 @@ public partial class CargoCompanyListScreen : UserControl
         if (!result.Success)
             _dialogService.ShowError(result.ErrorMessage ?? "Beklenmeyen bir hata oluştu.");
         else
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void MainGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -84,11 +95,11 @@ public partial class CargoCompanyListScreen : UserControl
         if (_vm.Selected is null) return;
         var form = new CargoCompanyEditWindow(_services) { Owner = HostWindow };
         form.InitializeForEdit(_vm.Selected);
-        if (form.ShowDialog() == true) await _vm.LoadAsync();
+        if (form.ShowDialog() == true) await ReloadAsync();
     }
 
     private async void SearchBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) await _vm.LoadAsync();
+        if (e.Key == Key.Enter) await ReloadAsync();
     }
 }

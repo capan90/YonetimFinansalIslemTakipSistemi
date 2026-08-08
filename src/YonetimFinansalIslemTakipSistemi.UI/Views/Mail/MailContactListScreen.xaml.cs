@@ -47,11 +47,20 @@ public partial class MailContactListScreen : UserControl
         ScreenData.Bind(this, () => _vm.LoadAsync());
     }
 
+    /// <summary>
+    /// Listeyi tazeler ve seçili kişiyle kaydırma konumunu korur (Faz G9).
+    /// </summary>
+    private Task ReloadAsync() =>
+        ScreenData.RefreshPreservingSelectionAsync(
+            MainGrid,
+            item => (item as MailContactDto)?.Id,
+            () => _vm.LoadAsync());
+
     private async void NewButton_Click(object sender, RoutedEventArgs e)
     {
         var form = new MailContactEditWindow(_services) { Owner = HostWindow };
         if (form.ShowDialog() == true)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void EditButton_Click(object sender, RoutedEventArgs e)
@@ -66,7 +75,7 @@ public partial class MailContactListScreen : UserControl
         var form = new MailContactEditWindow(_services) { Owner = HostWindow };
         form.InitializeForEdit(_vm.Selected);
         if (form.ShowDialog() == true)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void DeleteButton_Click(object sender, RoutedEventArgs e)
@@ -83,12 +92,12 @@ public partial class MailContactListScreen : UserControl
         if (!result.Success)
             _dialogService.ShowError(result.ErrorMessage ?? "Beklenmeyen bir hata oluştu.");
         else
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void SearchBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 }

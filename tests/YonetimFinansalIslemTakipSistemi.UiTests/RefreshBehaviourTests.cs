@@ -193,14 +193,41 @@ public class RefreshBehaviourTests
     }
 
     /// <summary>
-    /// Seçim korunması iki ana listede kullanılıyor olmalı — en çok kayıt
-    /// gezilen ekranlar bunlar.
+    /// TÜM liste ekranları seçimi koruyarak tazelemeli (Faz G9).
+    ///
+    /// Faz F'de yalnızca iki ana listeye uygulanmıştı; kalan beşi Faz G'de
+    /// eklendi. Kısmi uygulama tutarsızlık üretiyordu: kullanıcı bir ekranda
+    /// yerini koruyor, diğerinde kaybediyordu.
     /// </summary>
     [Theory]
-    [InlineData("Views", "Cargo", "CargoShipmentListScreen.xaml.cs")]
     [InlineData("Views", "CashTransactions", "CashTransactionsScreen.xaml.cs")]
-    public void Ana_listeler_secimi_koruyarak_tazeliyor(params string[] path)
+    [InlineData("Views", "Cargo", "CargoShipmentListScreen.xaml.cs")]
+    [InlineData("Views", "Cargo", "CompanyDirectoryListScreen.xaml.cs")]
+    [InlineData("Views", "Cargo", "CargoCompanyListScreen.xaml.cs")]
+    [InlineData("Views", "WhatsApp", "WhatsAppContactListScreen.xaml.cs")]
+    [InlineData("Views", "Mail", "MailContactListScreen.xaml.cs")]
+    [InlineData("Views", "Users", "UserManagementScreen.xaml.cs")]
+    public void Liste_ekranlari_secimi_koruyarak_tazeliyor(params string[] path)
     {
         Assert.Contains("RefreshPreservingSelectionAsync", Source(path), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// İLK YÜKLEME seçim korumasından geçmemeli: ekran ilk açıldığında henüz
+    /// seçim yok, DataGrid de kurulmamış olabilir. <c>ScreenData.Bind</c>
+    /// doğrudan ViewModel'i çağırmalı.
+    /// </summary>
+    [Theory]
+    [InlineData("Views", "Cargo", "CompanyDirectoryListScreen.xaml.cs")]
+    [InlineData("Views", "Cargo", "CargoCompanyListScreen.xaml.cs")]
+    [InlineData("Views", "WhatsApp", "WhatsAppContactListScreen.xaml.cs")]
+    [InlineData("Views", "Mail", "MailContactListScreen.xaml.cs")]
+    [InlineData("Views", "Users", "UserManagementScreen.xaml.cs")]
+    public void Ilk_yukleme_dogrudan_viewmodeli_cagiriyor(params string[] path)
+    {
+        var code = Source(path);
+
+        Assert.Matches(@"ScreenData\.Bind\(this, \(\) => _(vm|viewModel)\.LoadAsync\(\)\)", code);
+        Assert.DoesNotContain("ScreenData.Bind(this, () => ReloadAsync())", code, StringComparison.Ordinal);
     }
 }

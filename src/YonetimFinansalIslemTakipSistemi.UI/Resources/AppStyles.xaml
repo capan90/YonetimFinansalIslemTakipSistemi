@@ -539,4 +539,36 @@
         <Setter Property="Foreground" Value="{DynamicResource Theme.LabelText}"/>
     </Style>
 
+    <!-- ══════════════════════════════════════════════════════════════════════
+         HATA ŞERİDİ  (Faz G5)
+
+         Yükleme başarısız olduğunda ekranın içinde duran satır. İki ekranda
+         (Analiz, Rapor) ayrı ayrı yazılmıştı; biçim ve gizlenme kuralı
+         kopyalanıyordu.
+
+         KULLANICIYI BLOKLAMAZ: modal değil, ekranın bir parçası. Kullanıcı
+         filtresini değiştirip yeniden deneyebilir, başka sekmeye geçebilir.
+
+         TEKRAR DENEME YOLU MEVCUT MEKANİZMADIR: F5 / şeritteki yenile
+         düğmesi (AppCommands.RefreshList). Ayrı bir "Tekrar Dene" düğmesi
+         eklenmedi — ikinci bir yenileme yolu, hangisinin ne yaptığı sorusunu
+         doğururdu.
+
+         Mesaj boş ya da null iken şerit görünmez.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="ErrorStrip" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="Foreground"   Value="{DynamicResource Theme.Danger}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin"       Value="0,0,0,8"/>
+        <Setter Property="ToolTip"      Value="Yeniden denemek için F5 veya sekme şeridindeki yenile düğmesini kullanın."/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Text" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
 </ResourceDictionary>

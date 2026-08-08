@@ -225,6 +225,7 @@
         </Border>
 
         <!-- İşlem Listesi -->
+        <Grid>
         <DataGrid x:Name="TransactionDataGrid"
                   ItemsSource="{Binding Transactions}"
                   SelectedItem="{Binding SelectedTransaction, Mode=TwoWay}"
@@ -316,6 +317,20 @@
                                 ElementStyle="{StaticResource EllipsisCell}"/>
             </DataGrid.Columns>
         </DataGrid>
+        <!-- Bos durum (Faz G5): liste bosken kullanici bos bir kutuya
+             bakmasin. Ortak EmptyStateText stili; ayri bir altyapi yok. -->
+        <TextBlock Text="Gösterilecek işlem bulunamadı">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Items.Count, ElementName=TransactionDataGrid}" Value="0">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        </Grid>
 
     </DockPanel>
 </UserControl>

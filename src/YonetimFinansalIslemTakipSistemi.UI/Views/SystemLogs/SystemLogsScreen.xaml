@@ -181,6 +181,7 @@
         </Border>
 
         <!-- DataGrid -->
+        <Grid>
         <DataGrid x:Name="MainGrid"
                   ItemsSource="{Binding Items}"
                   SelectedItem="{Binding Selected, Mode=TwoWay}"
@@ -219,6 +220,20 @@
                 </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
+        <!-- Bos durum (Faz G5): liste bosken kullanici bos bir kutuya
+             bakmasin. Ortak EmptyStateText stili; ayri bir altyapi yok. -->
+        <TextBlock Text="Gösterilecek log kaydı bulunamadı">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Items.Count, ElementName=MainGrid}" Value="0">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        </Grid>
 
     </DockPanel>
 </UserControl>

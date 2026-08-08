@@ -144,6 +144,113 @@ public class ListErgonomicsTests
         Assert.Null(ToolTipOf("Kısa", width: 400));
     }
 
+    // ── Kayıt sayacı (Faz G3) ────────────────────────────────────────────
+
+    /// <summary>
+    /// Her liste ekranı kaç kayıt gösterdiğini söylemeli. Kullanıcı ekrandaki
+    /// satırı saymak zorunda kalmamalı.
+    /// </summary>
+    [Theory]
+    [InlineData("Views", "CashTransactions", "CashTransactionsScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoShipmentListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CompanyDirectoryListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoCompanyListScreen.xaml")]
+    [InlineData("Views", "WhatsApp", "WhatsAppContactListScreen.xaml")]
+    [InlineData("Views", "Mail", "MailContactListScreen.xaml")]
+    [InlineData("Views", "Users", "UserManagementScreen.xaml")]
+    [InlineData("Views", "AuditLogs", "AuditLogScreen.xaml")]
+    public void Liste_kac_kayit_gosterdigini_soyluyor(params string[] path)
+    {
+        var markup = Regex.Replace(
+            File.ReadAllText(Path.Combine([UiSourceLocator.UiProjectDirectory, .. path]), Encoding.UTF8),
+            @"<!--.*?-->", string.Empty, RegexOptions.Singleline);
+
+        // Metin ya doğrudan XAML'de ya da ViewModel'in özet dizesinde
+        // (Nakit İşlemler borç/alacak toplamını da eklediği için orada üretiliyor).
+        var shown = markup.Contains("Gösterilen:", StringComparison.Ordinal)
+                 || markup.Contains("ListSummary", StringComparison.Ordinal);
+
+        Assert.True(shown, $"{path[^1]}: kaç kayıt gösterildiği yazmıyor.");
+    }
+
+    /// <summary>
+    /// ViewModel'de üretilen özet de aynı dili kullanmalı.
+    /// </summary>
+    [Fact]
+    public void Viewmodel_ozeti_de_gosterilen_diyor()
+    {
+        var vm = File.ReadAllText(Path.Combine(UiSourceLocator.UiProjectDirectory,
+            "ViewModels", "CashTransactions", "CashTransactionListViewModel.cs"), Encoding.UTF8);
+
+        Assert.Contains("Gösterilen:", vm, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// SAYININ NEYİ TEMSİL ETTİĞİ AÇIK OLMALI.
+    ///
+    /// "Toplam 37 kayıt" filtreli bir listede yanıltır: kullanıcı bunu
+    /// "sistemde 37 kayıt var" diye okur. Sayaç FİLTRE UYGULANDIKTAN SONRA
+    /// görüneni saydığı için hem metin hem ipucu bunu söylemeli.
+    /// </summary>
+    [Theory]
+    [InlineData("Views", "Cargo", "CargoShipmentListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CompanyDirectoryListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoCompanyListScreen.xaml")]
+    [InlineData("Views", "WhatsApp", "WhatsAppContactListScreen.xaml")]
+    [InlineData("Views", "Mail", "MailContactListScreen.xaml")]
+    [InlineData("Views", "Users", "UserManagementScreen.xaml")]
+    [InlineData("Views", "AuditLogs", "AuditLogScreen.xaml")]
+    public void Sayacin_filtreli_gorunumu_temsil_ettigi_yaziyor(params string[] path)
+    {
+        var markup = File.ReadAllText(
+            Path.Combine([UiSourceLocator.UiProjectDirectory, .. path]), Encoding.UTF8);
+
+        var strip = Regex.Match(markup,
+            @"<Border[^>]*ListSummaryStrip[\s\S]*?</Border>").Value;
+
+        Assert.NotEmpty(strip);
+        Assert.Contains("Filtre uygulandıktan sonra", strip, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// "Toplam" kelimesi sayaç metninde KULLANILMAMALI — filtreli listede
+    /// veritabanı toplamı sanılır.
+    /// </summary>
+    [Fact]
+    public void Sayac_metninde_yaniltici_toplam_ifadesi_yok()
+    {
+        var violations = new List<string>();
+
+        foreach (var file in ScreenMarkupFiles())
+        {
+            var markup = Regex.Replace(
+                File.ReadAllText(file, Encoding.UTF8), @"<!--.*?-->", string.Empty, RegexOptions.Singleline);
+
+            foreach (Match m in Regex.Matches(markup, @"StringFormat='([^']*kayıt[^']*)'"))
+                if (m.Groups[1].Value.Contains("Toplam", StringComparison.Ordinal))
+                    violations.Add($"{Path.GetFileName(file)}: {m.Groups[1].Value}");
+        }
+
+        Assert.True(violations.Count == 0,
+            "Filtreli sayaçta 'Toplam' yanıltıcı:\n  " + string.Join("\n  ", violations));
+    }
+
+    /// <summary>
+    /// Nakit ekranındaki şerit borç/alacak toplamı da gösterir. Bu, üstteki
+    /// BAKİYE KARTLARINDAN farklı bir şeydir (kartlar filtreden bağımsız,
+    /// kümülatif). Ayrım kaybolursa kullanıcı iki sayıyı karşılaştırıp
+    /// "tutmuyor" der. G3'te yeni bir toplam kavramı ÜRETİLMEDİ.
+    /// </summary>
+    [Fact]
+    public void Nakit_seridi_bakiye_kartlarindan_ayrildigini_soyluyor()
+    {
+        var markup = File.ReadAllText(Path.Combine(UiSourceLocator.UiProjectDirectory,
+            "Views", "CashTransactions", "CashTransactionsScreen.xaml"), Encoding.UTF8);
+
+        Assert.Contains("kartlar filtreden bağımsız", markup, StringComparison.Ordinal);
+        Assert.Contains("ListSummary", markup, StringComparison.Ordinal);
+    }
+
     // ── Kolon gizleme: KULLANICININ kararı ───────────────────────────────
 
     /// <summary>

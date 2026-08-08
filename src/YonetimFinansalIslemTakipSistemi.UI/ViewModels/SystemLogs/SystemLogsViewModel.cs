@@ -102,7 +102,12 @@ public class SystemLogsViewModel : INotifyPropertyChanged
     public int  TotalCount { get => _totalCount; private set { _totalCount = value; OnPropertyChanged(); } }
     public bool CanGoPrev  => _currentPage > 1;
     public bool CanGoNext  => _currentPage < _totalPages;
-    public string PageInfo => $"Sayfa {_currentPage} / {_totalPages}  ({_totalCount} kayıt)";
+    /// <summary>
+    /// Sayfa bilgisi. Sayı FİLTREYE UYAN toplam kayıttır — veritabanındaki
+    /// tüm loglar değil (Faz G3: "kaç kayıt" ifadesi neyi saydığını
+    /// söylemeli).
+    /// </summary>
+    public string PageInfo => $"Sayfa {_currentPage} / {_totalPages}  ·  filtreye uyan {_totalCount} kayıt";
 
     public bool IsLoading
     {

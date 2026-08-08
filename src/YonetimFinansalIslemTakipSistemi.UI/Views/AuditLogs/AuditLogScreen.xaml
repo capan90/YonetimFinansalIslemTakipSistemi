@@ -58,11 +58,17 @@
             </WrapPanel>
         </Border>
 
-        <!-- Kayıt sayısı -->
-        <TextBlock DockPanel.Dock="Bottom"
-                   Margin="0,6,0,0"
-                   Foreground="{DynamicResource Theme.LabelText}"
-                   Text="{Binding Logs.Count, StringFormat='Toplam {0} kayıt'}"/>
+        <!-- Kayıt sayısı (Faz G3).
+             "Toplam" YANILTICIYDI: bu sayı veritabanındaki tüm denetim
+             kayıtlarını değil, FİLTRE UYGULANDIKTAN SONRA listede görüneni
+             sayıyor. Filtreli bir listedeki "37"yi kullanıcı "sistemde 37
+             kayıt var" diye okuyordu. -->
+        <Border DockPanel.Dock="Bottom" Margin="0,6,0,0"
+                Style="{StaticResource ListSummaryStrip}">
+            <TextBlock Style="{StaticResource ListSummaryText}"
+                       Text="{Binding Logs.Count, StringFormat='Gösterilen: {0} kayıt'}"
+                       ToolTip="Filtre uygulandıktan sonra listede görünen denetim kaydı sayısı."/>
+        </Border>
 
         <!-- Audit log listesi -->
         <DataGrid ItemsSource="{Binding Logs}"

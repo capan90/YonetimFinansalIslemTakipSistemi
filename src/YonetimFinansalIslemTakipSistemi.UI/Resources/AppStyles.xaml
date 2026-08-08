@@ -511,4 +511,32 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
+    <!-- ══════════════════════════════════════════════════════════════════════
+         LİSTE ÖZET ŞERİDİ  (Faz G3)
+
+         Listenin altında duran "kaç kayıt görüyorum" şeridi. Nakit İşlemler
+         ekranında zaten vardı; diğer listelerde yoktu ve kullanıcı ekrandaki
+         satır sayısını ancak sayarak öğrenebiliyordu.
+
+         SAYININ NEYİ TEMSİL ETTİĞİ AÇIK YAZILIR. Şerit FİLTRE UYGULANDIKTAN
+         SONRA görünen satırları sayar — veritabanındaki toplam kayıt sayısını
+         değil. Bu ayrım yazılmazsa kullanıcı filtreli bir listedeki "37"yi
+         "sistemde 37 kayıt var" diye okur.
+
+         BURADA FİNANSAL TOPLAM YOK. Nakit ekranındaki şerit borç/alacak
+         toplamı da gösterir ama o, üstteki BAKİYE KARTLARINDAN farklı bir
+         şeydir (kartlar filtreden bağımsız, kümülatif). Yeni bir toplam
+         kavramı üretilmedi; diğer listelerde yalnızca SAYI var.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="ListSummaryStrip" TargetType="{x:Type Border}">
+        <Setter Property="Background"      Value="{DynamicResource Theme.DataGridHeader}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Border}"/>
+        <Setter Property="BorderThickness" Value="1,0,1,1"/>
+        <Setter Property="Padding"         Value="10,6"/>
+    </Style>
+
+    <Style x:Key="ListSummaryText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Caption}">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.LabelText}"/>
+    </Style>
+
 </ResourceDictionary>

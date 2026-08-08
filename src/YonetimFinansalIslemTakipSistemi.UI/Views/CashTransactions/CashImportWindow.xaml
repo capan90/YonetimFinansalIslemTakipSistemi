@@ -123,7 +123,7 @@
                                     ElementStyle="{StaticResource EllipsisCell}"/>
                     <DataGridTextColumn Header="Tutar"       Binding="{Binding AmountDisplay}"   Width="100" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
                                 <Setter Property="VerticalAlignment" Value="Center"/>
                             </Style>

@@ -134,6 +134,14 @@
         <Setter Property="HorizontalAlignment"         Value="Right"/>
         <Setter Property="Padding"                     Value="0,0,4,0"/>
         <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+
+        <!-- KIRPILAN TUTAR, kırpılan kelimeden TEHLİKELİDİR (Faz G2):
+             "1.234.567,89" dar kolonda sessizce "1.234.5" gibi görünür ve
+             kullanıcı bunu gerçek değer sanar. WPF varsayılanı üç nokta bile
+             koymaz — kırpıldığına dair hiçbir işaret olmaz.
+             Üç nokta + tam değeri veren ipucu ikisini de çözer. -->
+        <Setter Property="TextTrimming"                     Value="CharacterEllipsis"/>
+        <Setter Property="common:TextTrimmingToolTip.Enabled" Value="True"/>
     </Style>
 
     <!-- ── Boş liste (empty state) metni ─────────────────────────────────────

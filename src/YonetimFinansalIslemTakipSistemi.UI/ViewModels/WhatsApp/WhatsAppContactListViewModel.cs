@@ -11,7 +11,7 @@ namespace YonetimFinansalIslemTakipSistemi.UI.ViewModels.WhatsApp;
 
 public class WhatsAppContactListViewModel : INotifyPropertyChanged
 {
-    private const string AllCompanies = "Tümü";
+    private const string AllCompanies = "Tüm firmalar";
 
     private readonly GetWhatsAppContactListHandler _listHandler;
 

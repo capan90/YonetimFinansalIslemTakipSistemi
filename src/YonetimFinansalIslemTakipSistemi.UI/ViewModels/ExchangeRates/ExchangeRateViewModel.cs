@@ -27,11 +27,14 @@ public class ExchangeRateViewModel : INotifyPropertyChanged
     private string?   _formError;
     private DateTime? _filterDateFrom = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime? _filterDateTo   = DateTime.Today;
-    private string    _filterCurrencyDisplay = "Tümü";
+    /// <summary>"Filtre uygulanmadı" seçeneği — nöbetçi değer (Faz G7).</summary>
+    public const string AllCurrencies = "Tüm para birimleri";
+
+    private string    _filterCurrencyDisplay = AllCurrencies;
     private bool      _isLoading;
 
     public List<string> CurrencyOptions       { get; } = ["USD", "EUR"];
-    public List<string> FilterCurrencyOptions { get; } = ["Tümü", "USD", "EUR"];
+    public List<string> FilterCurrencyOptions { get; } = [AllCurrencies, "USD", "EUR"];
 
     public ObservableCollection<ExchangeRateDto> Rates { get; } = new();
 

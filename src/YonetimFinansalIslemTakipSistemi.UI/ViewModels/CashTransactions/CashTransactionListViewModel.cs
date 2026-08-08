@@ -17,6 +17,18 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
     private readonly GetCashTransactionsHandler  _handler;
     private readonly GetCurrentBalancesHandler   _balanceHandler;
 
+    /// <summary>
+    /// "Filtre uygulanmadı" seçenekleri (Faz G7). Eskiden ikisi de "Tümü"
+    /// idi; iki açılır liste yan yana durunca hangisinin neyi kapsadığı
+    /// belirsizdi.
+    ///
+    /// Bu dizeler aynı zamanda NÖBETÇİ DEĞERDİR — filtre mantığı bunlarla
+    /// karşılaştırır; görünen metinle karşılaştırılan metin ayrışmasın diye
+    /// sabit olarak tutulur.
+    /// </summary>
+    public const string AllTypes      = "Tüm türler";
+    public const string AllCurrencies = "Tüm para birimleri";
+
     private DateTime?           _dateFrom;
     private DateTime?           _dateTo;
     private string?             _selectedTransactionType;
@@ -144,10 +156,10 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
     // --- ComboBox kaynakları ---
 
     public IReadOnlyList<string> TransactionTypeOptions { get; } =
-        new[] { "Tümü", "Giriş", "Çıkış" };
+        new[] { AllTypes, "Giriş", "Çıkış" };
 
     public IReadOnlyList<string> CurrencyTypeOptions { get; } =
-        new[] { "Tümü", "TRY", "USD", "EUR" };
+        new[] { AllCurrencies, "TRY", "USD", "EUR" };
 
     // Boş string → "filtre yok" seçeneği; geri kalanlar karşılaştırma operatörleri
     public IReadOnlyList<string> AmountOperatorOptions { get; } =
@@ -269,8 +281,8 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
         DateFrom is not null
         || DateTo is not null
         || !string.IsNullOrWhiteSpace(DescriptionFilter)
-        || (SelectedTransactionType is not null && SelectedTransactionType != "Tümü")
-        || (SelectedCurrencyType is not null && SelectedCurrencyType != "Tümü")
+        || (SelectedTransactionType is not null && SelectedTransactionType != AllTypes)
+        || (SelectedCurrencyType is not null && SelectedCurrencyType != AllCurrencies)
         || !string.IsNullOrWhiteSpace(AmountValueText);
 
     private static ISeries BuildSparkline(IEnumerable<double> values)
@@ -355,7 +367,7 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
     private void UpdateBalanceColumnVisibility()
     {
         // Tümü veya null → tüm bakiye kolonları görünür
-        var isTumu = string.IsNullOrEmpty(_selectedCurrencyType) || _selectedCurrencyType == "Tümü";
+        var isTumu = string.IsNullOrEmpty(_selectedCurrencyType) || _selectedCurrencyType == AllCurrencies;
         ShowTlBalance  = isTumu || _selectedCurrencyType == CurrencyType.TRY.ToString();
         ShowUsdBalance = isTumu || _selectedCurrencyType == CurrencyType.USD.ToString();
         ShowEurBalance = isTumu || _selectedCurrencyType == CurrencyType.EUR.ToString();

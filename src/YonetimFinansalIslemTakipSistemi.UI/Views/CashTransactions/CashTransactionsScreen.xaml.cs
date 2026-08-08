@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using YonetimFinansalIslemTakipSistemi.Application.Features.CashTransactions.Commands.DeleteCashTransaction;
+using YonetimFinansalIslemTakipSistemi.Application.Features.CashTransactions.Queries.GetCashTransactions;
 using YonetimFinansalIslemTakipSistemi.Application.Interfaces.Services;
 using YonetimFinansalIslemTakipSistemi.Domain.Enums;
 using YonetimFinansalIslemTakipSistemi.UI.Abstractions;
@@ -34,12 +35,10 @@ namespace YonetimFinansalIslemTakipSistemi.UI.Views.CashTransactions;
 ///
 /// FAZ D5: Ekran artık kabukta gerçek sekme olarak da açılıyor. Bunun için
 /// iki bağlantı noktası eklendi, davranış değişmedi:
-///   • <see cref="IShellLogoutSource"/> — araç çubuğundaki çıkış düğmesi
-///     kabuk içinde de duyulsun diye
 ///   • Kendi <c>CommandBindings</c>'i (bkz. XAML) — kısayollar barındıran
 ///     pencereden bağımsız olarak bu ekrana ulaşsın diye
 /// </summary>
-public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, IShellNavigationAware
+public partial class CashTransactionsScreen : UserControl, IShellNavigationAware
 {
     /// <summary>
     /// Kabuk sekme oluştururken atar; ince barındırıcı pencerede null kalır.
@@ -71,12 +70,6 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
         ["EurBakiye"] = true
     };
 
-    /// <summary>
-    /// Kullanıcı çıkış istedi. Onay, audit ve pencere kapatma PENCERE
-    /// seviyesindedir; ekran yalnızca isteği yayar.
-    /// </summary>
-    public event Action? LogoutRequested;
-
     public CashTransactionsScreen(IServiceProvider services)
     {
         InitializeComponent();
@@ -101,11 +94,6 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
             ["OlusturulmaT"] = ColOlusturulmaT
         };
 
-        var userContext = services.GetRequiredService<IUserContext>();
-        LoggedInUserText.Text = string.IsNullOrWhiteSpace(userContext.FullName)
-            ? string.Empty
-            : userContext.FullName;
-
         // Currency filter değişince bakiye kolonlarını güncelle
         _listVm.PropertyChanged += (_, e) =>
         {
@@ -119,8 +107,8 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
 
         // Sparkline SkiaSharp ile çizilir ve DynamicResource'u görmez;
         // tema değişince yeniden boyanmalı (yeniden sorgu atmadan).
-        ChartPalette.ThemeChanged += _listVm.RebuildSparklines;
-        Unloaded += (_, _) => ChartPalette.ThemeChanged -= _listVm.RebuildSparklines;
+        // Abonelik Loaded/Unloaded ile SİMETRİK (bkz. BindThemeRepaint).
+        ScreenData.BindThemeRepaint(this, _listVm.RebuildSparklines);
 
         // Hazırlık YALNIZCA ilk gösterimde; yenilemede tekrarlanırsa
         // kullanıcının kolon düzeni ve bakiye kolonu tercihi sıfırlanırdı.
@@ -128,17 +116,25 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
             load: () => _listVm.LoadTransactionsAsync(),
             initialize: async () =>
             {
-                // Kabukta kullanıcı adı durum şeridinde, çıkış navigasyon rayında.
-                // Gezgin ancak sekme oluşturulurken atandığı için karar burada
-                // veriliyor; kurucuda henüz bilinmiyor.
-                if (Navigator is not null)
-                    SessionBar.Visibility = Visibility.Collapsed;
-
                 ApplyColumnHeaderContextMenu();
                 await ApplySavedLayoutAsync();
                 ApplyBalanceColumnVisibility();
             });
     }
+
+    /// <summary>
+    /// Listeyi tazeler ve KULLANICININ YERİNİ korur (Faz F5): seçili işlem ve
+    /// kaydırma konumu geri kurulur.
+    ///
+    /// Tazeleme koleksiyonu baştan kuruyor; seçim korunmazsa kullanıcı bir
+    /// işlemi düzenleyip kaydettiğinde liste başa atlıyor ve üzerinde
+    /// çalıştığı satırı yeniden arıyordu.
+    /// </summary>
+    private Task ReloadAsync() =>
+        ScreenData.RefreshPreservingSelectionAsync(
+            TransactionDataGrid,
+            item => (item as CashTransactionDto)?.Id,
+            () => _listVm.LoadTransactionsAsync());
 
     /// <summary>
     /// Yetkiye bağlı buton görünürlükleri. Pencere menü görünürlüğünü kendisi
@@ -227,7 +223,7 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
         _listVm.SelectedCurrencyType =
             _listVm.SelectedCurrencyType == currency ? "Tümü" : currency;
 
-        await _listVm.LoadTransactionsAsync();
+        await ReloadAsync();
     }
 
     // ── Column Header Context Menu ────────────────────────────────────────────
@@ -543,7 +539,7 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
     {
         var form = new CashTransactionFormWindow(_services) { Owner = HostWindow };
         if (form.ShowDialog() == true)
-            await _listVm.LoadTransactionsAsync();
+            await ReloadAsync();
     }
 
     private async void CashImportButton_Click(object sender, RoutedEventArgs e)
@@ -552,7 +548,7 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
         wizard.ShowDialog();
         // X ile kapatılsa bile içe aktarma yapıldıysa liste + bakiye barı yenilenir
         if (wizard.ImportCompleted)
-            await _listVm.LoadTransactionsAsync();
+            await ReloadAsync();
     }
 
     private async void EditTransactionButton_Click(object sender, RoutedEventArgs e)
@@ -583,7 +579,7 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
         var form = new CashTransactionFormWindow(_services) { Owner = HostWindow };
         form.InitializeForEdit(selected);
         if (form.ShowDialog() == true)
-            await _listVm.LoadTransactionsAsync();
+            await ReloadAsync();
     }
 
     private async void CopyTransactionButton_Click(object sender, RoutedEventArgs e)
@@ -600,7 +596,7 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
         if (form.ShowDialog() == true)
         {
             _dialogService.ShowSuccess("İşlem kopyalanarak yeni kayıt oluşturuldu.", "Kopyalama Başarılı");
-            await _listVm.LoadTransactionsAsync();
+            await ReloadAsync();
         }
     }
 
@@ -629,14 +625,13 @@ public partial class CashTransactionsScreen : UserControl, IShellLogoutSource, I
             return;
         }
 
-        await _listVm.LoadTransactionsAsync();
+        await ReloadAsync();
     }
 
     /// <summary>
     /// Çıkış butonu yalnızca isteği yayar. Onay diyaloğu, audit kaydı ve
     /// pencerenin kapatılması PENCERE seviyesindedir (bkz. MainWindow).
     /// </summary>
-    private void Logout_Click(object sender, RoutedEventArgs e) => LogoutRequested?.Invoke();
 }
 
 internal sealed record GridColumnState(

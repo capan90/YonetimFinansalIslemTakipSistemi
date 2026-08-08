@@ -469,4 +469,38 @@
         </Style.Triggers>
     </Style>
 
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ROZET  (Faz G4)
+
+         Listelerde durum/öncelik/seviye göstermek için kullanılan küçük
+         etiket. İki yerde ayrı ayrı yazılmıştı (kargo öncelik kolonu, sistem
+         log seviyesi); ölçüler birbirinden kayabiliyordu ve üçüncü bir rozet
+         dördüncü bir uygulama demek olurdu.
+
+         BURADA YALNIZCA BİÇİM VAR — köşe, iç boşluk, hizalama. ANLAM
+         türeyen kullanımda kalır: hangi durumun hangi rengi aldığı o ekranın
+         bilgisidir, tema sözlüğünün değil.
+
+         KURAL: ANLAM YALNIZ RENKLE TAŞINMAZ. Rozet her zaman METİN gösterir
+         (Bilgi/Uyarı/Hata/Kritik, Normal/Orta/Acil/Çok Acil). Renk ikinci
+         sinyaldir; renk körlüğünde ve gri baskıda etiket okunabilir kalır.
+         Bunu BadgeTests sabitler.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="Badge" TargetType="{x:Type Border}">
+        <Setter Property="CornerRadius"        Value="3"/>
+        <Setter Property="Padding"             Value="6,1"/>
+        <Setter Property="BorderThickness"     Value="1"/>
+        <Setter Property="VerticalAlignment"   Value="Center"/>
+        <!-- Nötr varsayılan: bilinmeyen/sıradan durum dolgu almaz.
+             Dolgusuz rozetin metni SATIR zemininin üstünde durur; o çift de
+             ölçülür (bkz. ThemeContrastTests, LabelText / DataGrid*). -->
+        <Setter Property="Background"          Value="Transparent"/>
+        <Setter Property="BorderBrush"         Value="Transparent"/>
+    </Style>
+
+    <Style x:Key="BadgeText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Caption}">
+        <Setter Property="Foreground"   Value="{DynamicResource Theme.LabelText}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
 </ResourceDictionary>

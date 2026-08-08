@@ -13,12 +13,9 @@
              Seviye ayrımı yalnızca RENGE bağlı değildir — rozet metni
              (LevelDisplay: Bilgi/Uyarı/Hata/Kritik) her zaman yazılıdır.
              Renk körlüğünde de seviye okunabilir kalır. -->
-        <Style x:Key="LogLevelBadge" TargetType="Border">
-            <Setter Property="CornerRadius"        Value="3"/>
-            <Setter Property="Padding"             Value="6,1"/>
-            <Setter Property="BorderThickness"     Value="1"/>
+        <!-- Biçim ortak Badge tabanından (Faz G4); burada yalnızca ANLAM -->
+        <Style x:Key="LogLevelBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
             <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment"   Value="Center"/>
             <!-- Varsayılan: bilinmeyen seviye → nötr yüzey -->
             <Setter Property="Background"  Value="{DynamicResource Theme.SurfaceAlt}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
@@ -43,7 +40,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="LogLevelBadgeText" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+        <Style x:Key="LogLevelBadgeText" TargetType="TextBlock" BasedOn="{StaticResource BadgeText}">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
             <Style.Triggers>

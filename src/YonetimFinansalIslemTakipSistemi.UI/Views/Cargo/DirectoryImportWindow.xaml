@@ -99,8 +99,20 @@
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Satır"   Binding="{Binding RowNumber}"      Width="50"  IsReadOnly="True"
                                     ElementStyle="{StaticResource EllipsisCell}"/>
-                    <DataGridTextColumn Header=""        Binding="{Binding StatusGlyph}"    Width="34"  IsReadOnly="True"
-                                    ElementStyle="{StaticResource EllipsisCell}"/>
+<!-- Durum ikonu (Faz G1): emoji yerine Icons.xaml geometrisi.
+                         Yanindaki "Durum" kolonu metni her zaman gorunur -
+                         ikon tek basina anlam tasimaz. -->
+                    <DataGridTemplateColumn Header="" Width="34" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Path Style="{StaticResource IconPath.Standalone}"
+                                      Data="{Binding StatusIcon}"
+                                      Width="14" Height="14"
+                                      HorizontalAlignment="Center"
+                                      ToolTip="{Binding StatusText}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Durum"   Binding="{Binding StatusText}"     Width="75"  IsReadOnly="True"
                                     ElementStyle="{StaticResource EllipsisCell}"/>
                     <DataGridTextColumn Header="Firma"   Binding="{Binding CompanyDisplay}" Width="220" IsReadOnly="True"

@@ -261,14 +261,15 @@
                              sekme sırasına iki durak eklerdi. Klavye kullanıcısı
                              sekmeyi Ctrl+Q ile kapatır. Ekran okuyucu için ad
                              AÇIKÇA verilir — "✕" tek başına anlam taşımaz. -->
-                        <Button Content="✕"
-                                Margin="8,0,-4,0"
+                        <Button Margin="8,0,-4,0"
                                 Padding="4,0"
                                 VerticalAlignment="Center"
                                 Focusable="False"
                                 ToolTip="Sekmeyi kapat (Ctrl+Q)"
                                 AutomationProperties.Name="Sekmeyi kapat"
                                 Click="CloseTabButton_Click">
+                            <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Close}"
+                                  Width="10" Height="10"/>
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource TabCloseButton}">
                                     <Style.Triggers>

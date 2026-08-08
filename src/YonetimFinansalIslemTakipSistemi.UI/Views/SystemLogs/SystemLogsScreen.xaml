@@ -161,12 +161,22 @@
                 Padding="0,6,0,0" Margin="0,6,0,0">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Button Content="◀ Önceki" Command="{Binding PrevCommand}"
+                    <Button Command="{Binding PrevCommand}"
                             Margin="0,0,6,0" Padding="10,3"
-                            IsEnabled="{Binding CanGoPrev}"/>
-                    <Button Content="Sonraki ▶" Command="{Binding NextCommand}"
+                            IsEnabled="{Binding CanGoPrev}">
+                        <StackPanel Style="{StaticResource IconTextPanel}">
+                            <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.ChevronLeft}" Margin="0,0,4,0"/>
+                            <TextBlock Text="Önceki"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding NextCommand}"
                             Padding="10,3"
-                            IsEnabled="{Binding CanGoNext}"/>
+                            IsEnabled="{Binding CanGoNext}">
+                        <StackPanel Style="{StaticResource IconTextPanel}">
+                            <TextBlock Text="Sonraki"/>
+                            <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.ChevronRight}" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
                 <TextBlock Text="{Binding PageInfo}"
                            VerticalAlignment="Center" Foreground="{DynamicResource Theme.LabelText}"/>

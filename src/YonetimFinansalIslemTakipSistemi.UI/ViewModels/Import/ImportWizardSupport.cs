@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Media;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using YonetimFinansalIslemTakipSistemi.Application.Features.CargoShipment.Import;
@@ -49,13 +51,29 @@ public abstract class ImportRowItemBase : INotifyPropertyChanged
         _                              => Row.Status.ToString()
     };
 
-    public string StatusGlyph => Row.Status switch
+    /// <summary>
+    /// Durum ikonu — Icons.xaml'deki geometriden gelir (Faz G1).
+    ///
+    /// Önceden emoji karakteriydi (✔ ⚠ ❌ 🔁). Emoji sistem fontundan RENKLİ
+    /// gelir: tema rengini almaz, koyu temada olduğu gibi kalır ve DPI
+    /// ölçeğinde taban çizgisine göre kayar.
+    ///
+    /// İKON TEK BAŞINA ANLAM TAŞIMAZ: yanındaki "Durum" kolonu
+    /// (<see cref="StatusText"/>) metni her zaman görünür. Renk körlüğü ve
+    /// ekran okuyucu için şart.
+    /// </summary>
+    // Tam nitelikli: "Application" adı bu dosyada projenin Application
+    // katmanıyla çakışıyor.
+    public Geometry? StatusIcon =>
+        System.Windows.Application.Current?.TryFindResource(StatusIconKey) as Geometry;
+
+    private string StatusIconKey => Row.Status switch
     {
-        CargoImportRowStatus.Valid     => "✔",
-        CargoImportRowStatus.Warning   => "⚠",
-        CargoImportRowStatus.Error     => "❌",
-        CargoImportRowStatus.Duplicate => "🔁",
-        _                              => "?"
+        CargoImportRowStatus.Valid     => "Icon.Check",
+        CargoImportRowStatus.Warning   => "Icon.Warning",
+        CargoImportRowStatus.Error     => "Icon.Error",
+        CargoImportRowStatus.Duplicate => "Icon.Repeat",
+        _                              => "Icon.Search"
     };
 
     public string MessagesText
@@ -165,13 +183,15 @@ public abstract class ImportWizardViewModelBase<TItem> : INotifyPropertyChanged
     {
         _allRows = items;
 
+        // Etiketler METİN: emoji öneki kaldırıldı (Faz G1). Sayı ve ad zaten
+        // ayrımı taşıyor; emoji yalnızca tema/DPI sorunları ekliyordu.
         FilterOptions =
         [
             $"Tümü ({total})",
-            $"✔ Geçerli ({valid})",
-            $"⚠ Uyarılı ({warning})",
-            $"❌ Hatalı ({error})",
-            $"🔁 Mükerrer ({duplicate})"
+            $"Geçerli ({valid})",
+            $"Uyarılı ({warning})",
+            $"Hatalı ({error})",
+            $"Mükerrer ({duplicate})"
         ];
         OnPropertyChanged(nameof(FilterOptions));
         SelectedFilter = FilterOptions[0]; // ApplyFilter tetikler

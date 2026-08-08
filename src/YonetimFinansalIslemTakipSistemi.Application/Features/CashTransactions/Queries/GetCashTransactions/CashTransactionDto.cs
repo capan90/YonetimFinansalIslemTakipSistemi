@@ -4,7 +4,14 @@ namespace YonetimFinansalIslemTakipSistemi.Application.Features.CashTransactions
 /// Listeleme ekranı için düz read model.
 /// Enum'lar görüntü string'lerine dönüştürülmüş şekilde taşınır; XAML'da converter gerekmez.
 /// Balance alanları bu işlem uygulandıktan sonraki kümülatif kasa bakiyelerini gösterir.
-/// Borç = Çıkış işlemi tutarı, Alacak = Giriş işlemi tutarı; diğeri 0.
+///
+/// BORÇ = GİRİŞ işlemi tutarı, ALACAK = ÇIKIŞ işlemi tutarı; diğeri 0.
+/// (Alan borçludur, veren alacaklıdır — bkz. GetCashTransactionsHandler.)
+///
+/// Bu satır Aşama 9'da eşleme tersine çevrildiğinde güncellenmemişti ve
+/// yıllarca kodun YAPTIĞININ TERSİNİ anlatıyordu. Davranış değil, açıklama
+/// hatalıydı; Faz G'de düzeltildi. Alan bazlı yorumlar (Borc / Alacak)
+/// baştan beri doğruydu — dosya kendi içinde çelişiyordu.
 /// </summary>
 public class CashTransactionDto
 {

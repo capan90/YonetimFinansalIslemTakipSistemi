@@ -1,8 +1,13 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Windows.Input;
 using Serilog;
+using YonetimFinansalIslemTakipSistemi.Application.Features.ReportTemplates;
+using YonetimFinansalIslemTakipSistemi.Application.Features.ReportTemplates.DeleteReportTemplate;
+using YonetimFinansalIslemTakipSistemi.Application.Features.ReportTemplates.GetReportTemplateList;
+using YonetimFinansalIslemTakipSistemi.Application.Features.ReportTemplates.SaveReportTemplate;
 using YonetimFinansalIslemTakipSistemi.Application.Features.Reports.Queries.GetReport;
 using YonetimFinansalIslemTakipSistemi.Domain.Enums;
 using YonetimFinansalIslemTakipSistemi.Domain.Extensions;
@@ -15,6 +20,10 @@ public class ReportViewModel : INotifyPropertyChanged
 {
     private readonly GetReportHandler _handler;
     private readonly IDialogService   _dialogService;
+
+    private readonly SaveReportTemplateHandler    _saveTemplateHandler;
+    private readonly GetReportTemplateListHandler _templateListHandler;
+    private readonly DeleteReportTemplateHandler  _deleteTemplateHandler;
 
     private DateTime? _startDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
     private DateTime? _endDate   = DateTime.Today;
@@ -134,15 +143,202 @@ public class ReportViewModel : INotifyPropertyChanged
     /// <summary>Detay DataGrid görünürlüğü için binding hedefi.</summary>
     public bool HasDetails => ShowTransactionDetails && DetailRows.Count > 0;
 
+    // ── Rapor şablonları ───────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Şablonların hangi rapora ait olduğunu belirler. Kasa raporunun şablonları
+    /// başka bir raporun listesinde görünmemeli.
+    /// </summary>
+    public const string ReportTypeKey = "CashReport";
+
+    /// <summary>Kayıtlı şablonlar — tüm kullanıcılar aynı listeyi görür.</summary>
+    public ObservableCollection<ReportTemplateDto> Templates { get; } = new();
+
+    private ReportTemplateDto? _selectedTemplate;
+    private string?           _templateName;
+
+    /// <summary>
+    /// Seçilen şablon. Seçim yapıldığında filtreler UYGULANIR ama rapor
+    /// KENDİLİĞİNDEN çalıştırılmaz — kullanıcı isterse filtreyi düzeltip
+    /// sonra "Raporu Getir" der. Sessizce sorgu atmak beklenmedik olurdu.
+    /// </summary>
+    public ReportTemplateDto? SelectedTemplate
+    {
+        get => _selectedTemplate;
+        set
+        {
+            _selectedTemplate = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasSelectedTemplate));
+
+            if (value is null) return;
+
+            ApplyFilters(value.FiltersJson);
+            TemplateName = value.Name;   // aynı adla üzerine kaydetmeyi kolaylaştırır
+        }
+    }
+
+    public bool HasSelectedTemplate => _selectedTemplate is not null;
+
+    /// <summary>Kaydedilecek şablonun adı. Satır içi alandan gelir; modal sormaz.</summary>
+    public string? TemplateName
+    {
+        get => _templateName;
+        set { _templateName = value; OnPropertyChanged(); }
+    }
+
     // ── Komutlar ───────────────────────────────────────────────────────────────
 
-    public ICommand LoadReportCommand { get; }
+    public ICommand LoadReportCommand   { get; }
+    public ICommand SaveTemplateCommand { get; }
+    public ICommand DeleteTemplateCommand { get; }
 
-    public ReportViewModel(GetReportHandler handler, IDialogService dialogService)
+    public ReportViewModel(
+        GetReportHandler              handler,
+        IDialogService                dialogService,
+        SaveReportTemplateHandler     saveTemplateHandler,
+        GetReportTemplateListHandler  templateListHandler,
+        DeleteReportTemplateHandler   deleteTemplateHandler)
     {
-        _handler       = handler;
-        _dialogService = dialogService;
-        LoadReportCommand = new RelayCommand(async () => await LoadAsync(), () => !_isLoading);
+        _handler               = handler;
+        _dialogService         = dialogService;
+        _saveTemplateHandler   = saveTemplateHandler;
+        _templateListHandler   = templateListHandler;
+        _deleteTemplateHandler = deleteTemplateHandler;
+
+        LoadReportCommand     = new RelayCommand(async () => await LoadAsync(), () => !_isLoading);
+        SaveTemplateCommand   = new RelayCommand(async () => await SaveTemplateAsync());
+        DeleteTemplateCommand = new RelayCommand(async () => await DeleteTemplateAsync(), () => HasSelectedTemplate);
+    }
+
+    /// <summary>Şablon listesini tazeler. Ekran açılışında ve her değişiklikten sonra çağrılır.</summary>
+    public async Task LoadTemplatesAsync()
+    {
+        try
+        {
+            var list = await _templateListHandler.HandleAsync(ReportTypeKey);
+
+            var previous = _selectedTemplate?.Id;
+
+            Templates.Clear();
+            foreach (var t in list) Templates.Add(t);
+
+            // Seçim ANAHTARLA geri kurulur; sıra değişmiş olabilir
+            _selectedTemplate = previous is null
+                ? null
+                : Templates.FirstOrDefault(t => t.Id == previous);
+
+            OnPropertyChanged(nameof(SelectedTemplate));
+            OnPropertyChanged(nameof(HasSelectedTemplate));
+        }
+        catch (Exception ex)
+        {
+            // Şablonlar yüklenemese de rapor çalışmaya devam etmeli
+            Log.Warning(ex, "Rapor şablonları yüklenemedi");
+        }
+    }
+
+    private async Task SaveTemplateAsync()
+    {
+        var name = TemplateName?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            _dialogService.ShowWarning("Şablonu kaydetmek için bir ad yazın.");
+            return;
+        }
+
+        // Şablonlar ORTAK: aynı adın üzerine yazmak herkesi etkiler, açıkça sorulur.
+        var existing = Templates.FirstOrDefault(
+            t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        if (existing is not null &&
+            !_dialogService.ShowConfirmation(
+                $"\"{name}\" adlı şablon zaten var ve tüm kullanıcılar tarafından kullanılıyor.\n" +
+                "Mevcut şablonun filtreleri bu ekrandakilerle değiştirilsin mi?",
+                "Şablonun Üzerine Yaz"))
+            return;
+
+        var result = await _saveTemplateHandler.HandleAsync(
+            new SaveReportTemplateRequest(name, ReportTypeKey, CaptureFiltersJson()));
+
+        if (!result.Success)
+        {
+            _dialogService.ShowError(result.ErrorMessage ?? "Şablon kaydedilemedi.");
+            return;
+        }
+
+        await LoadTemplatesAsync();
+
+        _selectedTemplate = Templates.FirstOrDefault(t => t.Id == result.Data!.Id);
+        OnPropertyChanged(nameof(SelectedTemplate));
+        OnPropertyChanged(nameof(HasSelectedTemplate));
+
+        _dialogService.ShowSuccess($"\"{name}\" şablonu kaydedildi.");
+    }
+
+    private async Task DeleteTemplateAsync()
+    {
+        var template = _selectedTemplate;
+        if (template is null) return;
+
+        if (!_dialogService.ShowConfirmation(
+                $"\"{template.Name}\" şablonu silinsin mi?\n" +
+                "Bu şablon tüm kullanıcılar tarafından kullanılıyor.",
+                "Şablonu Sil"))
+            return;
+
+        var result = await _deleteTemplateHandler.HandleAsync(template.Id);
+
+        if (!result.Success)
+        {
+            _dialogService.ShowError(result.ErrorMessage ?? "Şablon silinemedi.");
+            return;
+        }
+
+        _selectedTemplate = null;
+        TemplateName      = null;
+
+        await LoadTemplatesAsync();
+    }
+
+    /// <summary>
+    /// Ekrandaki filtre kombinasyonunu şablona yazılacak biçimde toplar.
+    /// Alan adları şablon dosyasının sözleşmesidir; değişirse eski şablonlar
+    /// o alanı kaybeder (okuyan taraf bilinmeyen alanı yok sayar).
+    /// </summary>
+    public string CaptureFiltersJson() =>
+        JsonSerializer.Serialize(new ReportFilterState(
+            StartDate, EndDate, SelectedTransactionType, SelectedCurrencyType,
+            DescriptionFilter, ShowTransactionDetails));
+
+    /// <summary>
+    /// Şablondaki filtreleri ekrana uygular. Bozuk ya da eski biçimli JSON
+    /// kullanıcıyı engellemez — o şablon yok sayılır ve mevcut filtreler kalır.
+    /// </summary>
+    public void ApplyFilters(string? filtersJson)
+    {
+        if (string.IsNullOrWhiteSpace(filtersJson)) return;
+
+        ReportFilterState? state;
+        try
+        {
+            state = JsonSerializer.Deserialize<ReportFilterState>(filtersJson);
+        }
+        catch (JsonException ex)
+        {
+            Log.Warning(ex, "Rapor şablonundaki filtreler okunamadı");
+            return;
+        }
+
+        if (state is null) return;
+
+        StartDate               = state.StartDate;
+        EndDate                 = state.EndDate;
+        SelectedTransactionType = state.TransactionType;
+        SelectedCurrencyType    = state.CurrencyType;
+        DescriptionFilter       = state.Description;
+        ShowTransactionDetails  = state.ShowDetails;
     }
 
     public async Task LoadAsync()
@@ -200,18 +396,23 @@ public class ReportViewModel : INotifyPropertyChanged
                     }
                 }
 
-                // Giriş = Alacak, Çıkış = Borç
+                // Giriş = Borç (alan borçludur), Çıkış = Alacak (veren alacaklıdır).
+                //
+                // DÜZELTME (1.0.1.4): bu tablo eskiden TERSİNİ yazıyordu. Aynı rapor
+                // ekranda bir kolona, PDF/Excel çıktısında diğer kolona düşüyordu;
+                // kullanıcı ekranla belgeyi karşılaştırdığında sayılar yer değiştirmiş
+                // görünüyordu. Tek doğru kaynak önizleme ve dışa aktarma yoludur.
                 var isInflow = ts.TransactionType.GetFinancialDirection() == FinancialDirection.Inflow;
                 TypeRows.Add(new TransactionTypeRow(
                     ts.TypeDisplay,
-                    TryBorc:   isInflow ? 0m     : tryAmt,
-                    TryAlacak: isInflow ? tryAmt : 0m,
+                    TryBorc:   isInflow ? tryAmt : 0m,
+                    TryAlacak: isInflow ? 0m     : tryAmt,
                     TryCount:  tryCnt,
-                    UsdBorc:   isInflow ? 0m     : usdAmt,
-                    UsdAlacak: isInflow ? usdAmt : 0m,
+                    UsdBorc:   isInflow ? usdAmt : 0m,
+                    UsdAlacak: isInflow ? 0m     : usdAmt,
                     UsdCount:  usdCnt,
-                    EurBorc:   isInflow ? 0m     : eurAmt,
-                    EurAlacak: isInflow ? eurAmt : 0m,
+                    EurBorc:   isInflow ? eurAmt : 0m,
+                    EurAlacak: isInflow ? 0m     : eurAmt,
                     EurCount:  eurCnt));
             }
 
@@ -267,6 +468,21 @@ public class ReportViewModel : INotifyPropertyChanged
     private void OnPropertyChanged([CallerMemberName] string? name = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
+
+/// <summary>
+/// Rapor şablonunda saklanan filtre kombinasyonu.
+///
+/// Şablonun disk/DB sözleşmesi budur: alan adları değişirse eski şablonlar o alanı
+/// kaybeder. Bu yüzden alanlar EKLENİR, yeniden adlandırılmaz. Eksik alan varsayılan
+/// değeriyle gelir; bilinmeyen alan yok sayılır.
+/// </summary>
+public record ReportFilterState(
+    DateTime? StartDate,
+    DateTime? EndDate,
+    string?   TransactionType,
+    string?   CurrencyType,
+    string?   Description,
+    bool      ShowDetails);
 
 /// <summary>
 /// DataGrid bağlaması için düzleştirilmiş işlem türü satırı.

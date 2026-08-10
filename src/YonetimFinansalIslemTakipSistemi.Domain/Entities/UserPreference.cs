@@ -14,4 +14,12 @@ public class UserPreference : BaseEntity
 
     /// <summary>Metin girişlerinin harf dönüşüm tercihi. Varsayılan: Olduğu Gibi.</summary>
     public TextCasePreference TextCase { get; set; } = TextCasePreference.Preserve;
+
+    /// <summary>
+    /// Ekranın kendiliğinden kilitlenmesi için işlemsiz geçmesi gereken dakika.
+    /// 0 = kilit kapalı (varsayılan) — mevcut kullanıcıların davranışı değişmez.
+    /// Kilit oturumu SONLANDIRMAZ; üstüne parola isteyen bir katman biner, böylece
+    /// açık sekmeler ve kaydedilmemiş veri korunur.
+    /// </summary>
+    public int LockTimeoutMinutes { get; set; }
 }

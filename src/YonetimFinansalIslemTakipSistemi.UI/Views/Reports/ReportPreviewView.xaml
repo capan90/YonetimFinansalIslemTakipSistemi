@@ -1,49 +1,27 @@
-<Window x:Class="YonetimFinansalIslemTakipSistemi.UI.Views.Reports.ReportPreviewWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Rapor Önizleme"
-        Height="720" Width="920"
-        WindowStartupLocation="CenterOwner"
-        ResizeMode="CanResizeWithGrip"
-        Icon="pack://application:,,,/Assets/AppIcon.ico">
+<UserControl x:Class="YonetimFinansalIslemTakipSistemi.UI.Views.Reports.ReportPreviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-    İKİ KATMAN:
-      1) Pencere çerçevesi + araç çubuğu  → aktif uygulama teması (Theme.*)
-      2) Kâğıt (PaperSurface ve içindeki her şey) → sabit baskı renkleri
-         (Theme.PrintPreview.*, iki temada da aynı)
-    Kâğıt alt ağacı, Theme.Surface / Theme.Text gibi dinamik token'lara
-    BAĞLANMAZ; yazdırma/PDF çıktısıyla aynı görünmelidir.
+    BASKI KATMANI. Kâğıt ve içindeki her şey SABİT baskı renklerini kullanır
+    (Theme.PrintPreview.*, iki temada da aynı) — çünkü burada görülen şey PDF
+    çıktısının aynısı olmalıdır. Theme.Surface / Theme.Text gibi temayla dönen
+    token'lara BAĞLANMAZ.
+
+    Faz 1.0.1.4'te ayrı önizleme penceresinden buraya taşındı: önizleme artık
+    rapor ekranının sağ panelinde canlı durur ve filtre değişince yenilenir.
     -->
 
-    <DockPanel Margin="16">
+    <Grid>
+        <!-- Rapor yokken: ne yapılacağını söyleyen boş durum -->
+        <TextBlock x:Name="EmptyState"
+                   Style="{StaticResource EmptyStateText}"
+                   Text="Önizleme için önce raporu getirin."/>
 
-        <!-- Buton çubuğu — TEMA KATMANI -->
-        <Border DockPanel.Dock="Bottom"
-                BorderThickness="0,1,0,0"
-                BorderBrush="{DynamicResource Theme.Border}"
-                Padding="0,10,0,0"
-                Margin="0,10,0,0">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Left"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource Text.Caption}"
-                           Text="Önizleme, PDF/Excel çıktısıyla aynı sabit renkleri kullanır."/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="PDF Kaydet"   Width="110" Margin="0,0,8,0"
-                            ToolTip="Raporu PDF formatında dışa aktarır ve kaydetmenizi sağlar."
-                            Click="SavePdf_Click"/>
-                    <Button Content="Excel Kaydet" Width="110" Margin="0,0,8,0"
-                            ToolTip="Raporu Excel (.xlsx) formatında dışa aktarır."
-                            Click="SaveExcel_Click"/>
-                    <Button Content="Kapat"        Width="80"
-                            Click="Close_Click"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-
-        <!-- Rapor içeriği — BASKI KATMANI -->
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="PaperScroller"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto"
+                      Visibility="Collapsed">
             <Border x:Name="PaperSurface" Style="{StaticResource Print.Paper}">
 
                 <!-- Baskı stilleri yalnızca bu alt ağaçta örtük hâle getirilir;
@@ -60,13 +38,31 @@
 
                 <StackPanel>
 
-                    <!-- Başlık -->
-                    <TextBlock Text="Finansal Rapor"
-                               Style="{StaticResource Print.H1}"
-                               Margin="0,0,0,4"/>
-                    <TextBlock x:Name="DateRangeText"
-                               Style="{StaticResource Print.Caption}"
-                               Margin="0,0,0,4"/>
+                    <!-- Başlık: logo + künye. Çıktıda ne varsa önizlemede de o görünür. -->
+                    <DockPanel Margin="0,0,0,4">
+                        <Image x:Name="HeaderLogo"
+                               DockPanel.Dock="Left"
+                               Width="40" Height="40"
+                               Margin="0,0,10,0"
+                               VerticalAlignment="Top"
+                               Stretch="Uniform"
+                               Visibility="Collapsed"/>
+                        <StackPanel x:Name="HeaderMeta"
+                                    DockPanel.Dock="Right"
+                                    HorizontalAlignment="Right">
+                            <TextBlock x:Name="GeneratedByText"
+                                       Style="{StaticResource Print.Caption}"
+                                       HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="GeneratedAtText"
+                                       Style="{StaticResource Print.Caption}"
+                                       HorizontalAlignment="Right"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Finansal Rapor" Style="{StaticResource Print.H1}"/>
+                            <TextBlock x:Name="DateRangeText" Style="{StaticResource Print.Caption}"/>
+                        </StackPanel>
+                    </DockPanel>
+
                     <TextBlock x:Name="FilterSummaryText"
                                Style="{StaticResource Print.Caption}"
                                FontStyle="Italic"
@@ -155,6 +151,5 @@
                 </StackPanel>
             </Border>
         </ScrollViewer>
-
-    </DockPanel>
-</Window>
+    </Grid>
+</UserControl>

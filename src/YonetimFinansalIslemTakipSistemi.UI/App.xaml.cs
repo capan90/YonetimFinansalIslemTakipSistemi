@@ -235,6 +235,11 @@ public partial class App : System.Windows.Application
         // Report handler
         services.AddScoped<GetReportHandler>();
 
+        // Rapor şablonları — rapor türü + filtre kombinasyonu, tüm kullanıcılar ortak kullanır
+        services.AddScoped<Application.Features.ReportTemplates.SaveReportTemplate.SaveReportTemplateHandler>();
+        services.AddScoped<Application.Features.ReportTemplates.GetReportTemplateList.GetReportTemplateListHandler>();
+        services.AddScoped<Application.Features.ReportTemplates.DeleteReportTemplate.DeleteReportTemplateHandler>();
+
         // ExchangeRate handler'lar
         services.AddScoped<CreateOrUpdateExchangeRateHandler>();
         services.AddScoped<GetExchangeRatesHandler>();

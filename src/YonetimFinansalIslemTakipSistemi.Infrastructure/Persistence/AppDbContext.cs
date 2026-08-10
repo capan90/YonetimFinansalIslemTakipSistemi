@@ -31,6 +31,9 @@ public class AppDbContext : DbContext
     // Genel uygulama ayarları
     public DbSet<ApplicationSetting> ApplicationSettings => Set<ApplicationSetting>();
 
+    // Adlandırılmış rapor şablonları (rapor türü + filtre kombinasyonu) — ortak kullanılır
+    public DbSet<ReportTemplate> ReportTemplates => Set<ReportTemplate>();
+
     // Sistem Logları modülü
     public DbSet<SystemLog> SystemLogs => Set<SystemLog>();
 

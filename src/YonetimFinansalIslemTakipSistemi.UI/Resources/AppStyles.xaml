@@ -199,6 +199,33 @@
         </Setter>
     </Style>
 
+    <!-- ── Odak halkası: KOYU YÜZEY türevi (Faz G8) ──────────────────────────
+         AYNI MEKANİZMA, farklı çizgi rengi — ikinci bir odak sistemi değil.
+
+         Neden gerekli: navigasyon rayı her iki temada da koyu lacivert bir
+         yüzeydir. Ölçüldü — AppFocusVisual'ın çizgisi (Theme.PrimaryHover)
+         açık temada ray zemininde 1,77:1 veriyor; halka pratikte görünmüyor
+         ve klavye kullanıcısı nerede olduğunu göremiyor.
+
+         Bu, D7.1'de bulunan hata sınıfının aynısı: temayla DÖNMEYEN bir
+         yüzeyde, temayla DÖNEN bir token kullanmak.
+
+         Theme.Nav.ActiveBackground iki temada da aynı (#5391D6) ve ray
+         zemininde 3,5:1 üzerinde — arayüz bileşeni eşiğini geçer. -->
+    <Style x:Key="NavFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2"
+                               StrokeThickness="2"
+                               Stroke="{DynamicResource Theme.Nav.ActiveBackground}"
+                               RadiusX="4" RadiusY="4"
+                               SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- DatePicker / ComboBox / Menu / Button gibi kontrollerin tam şablonları
          Resources/Controls.xaml içindedir. Buradaki setter'lar yeterli değildi:
          WPF'in yerleşik şablonları renkleri sabit hex olarak taşıyor ve

@@ -332,6 +332,7 @@
     </ControlTemplate>
 
     <Style TargetType="{x:Type MenuItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AppFocusVisual}"/>
         <Setter Property="Background"      Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <!-- Aero2'nin sabit #212121 Foreground setter'ının yerini alır -->
@@ -610,6 +611,7 @@
     <!-- Navigasyon şeridindeki menü başlığı — üst seviye MenuItem'ın nav rolüyle
          boyanmış hâli. Açılan liste normal popup yüzeyini kullanır. -->
     <Style x:Key="NavMenuItem" TargetType="{x:Type MenuItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource NavFocusVisual}"/>
         <Setter Property="Background"      Value="{DynamicResource Theme.Nav.ItemBackground}"/>
         <Setter Property="Foreground"      Value="{DynamicResource Theme.Nav.Foreground}"/>
         <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Nav.ItemBorder}"/>
@@ -671,6 +673,7 @@
     </Style>
 
     <Style TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AppFocusVisual}"/>
         <Setter Property="Background"                  Value="Transparent"/>
         <Setter Property="Foreground"                  Value="{DynamicResource Theme.ComboBox.DropdownForeground}"/>
         <Setter Property="Padding"                     Value="8,5"/>
@@ -840,6 +843,7 @@
     </Style>
 
     <Style TargetType="{x:Type ListBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AppFocusVisual}"/>
         <Setter Property="Background"                 Value="Transparent"/>
         <Setter Property="Foreground"                 Value="{DynamicResource Theme.Text}"/>
         <Setter Property="Padding"                    Value="6,3"/>
@@ -891,6 +895,7 @@
     </Style>
 
     <Style x:Key="NavListItem" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource NavFocusVisual}"/>
         <Setter Property="Background"                 Value="Transparent"/>
         <Setter Property="Foreground"                 Value="{DynamicResource Theme.Nav.Foreground}"/>
         <Setter Property="Padding"                    Value="8,5"/>
@@ -1403,6 +1408,7 @@
     </Style>
 
     <Style TargetType="{x:Type TabItem}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AppFocusVisual}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Theme.MutedText}"/>
         <Setter Property="Padding"    Value="14,7"/>

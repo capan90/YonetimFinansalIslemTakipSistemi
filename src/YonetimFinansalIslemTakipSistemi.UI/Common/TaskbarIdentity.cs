@@ -115,7 +115,14 @@ internal static class TaskbarIdentity
                 return target;
 
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.WriteAllBytes(target, embedded);
+
+            // ATOMİK YERLEŞTİRME: önce yan dosyaya yaz, sonra tek hamlede yerine taşı.
+            // Doğrudan üzerine yazmak, kısayollar bu dosyayı ikon kaynağı gösterdiği için
+            // yarıda kesilirse BOZUK bir ikon bırakır — kabuk da onu önbelleğe alır.
+            var staging = target + ".new";
+
+            File.WriteAllBytes(staging, embedded);
+            File.Move(staging, target, overwrite: true);
 
             return target;
         }

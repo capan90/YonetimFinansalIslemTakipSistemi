@@ -108,6 +108,13 @@ public partial class App : System.Windows.Application
         try
         {
             await InitializeAsync();
+
+            // Kısayol ikonu onarımı: pencere damgası (RelaunchIconResource) yalnızca YENİ pin
+            // oluşturulurken okunur; daha önce sabitlenmiş .lnk ikonunu kendi içinde taşır.
+            // Uygulama yaşam döngüsüne ait bir adım olduğu için pencere kurulumunda değil burada
+            // yapılır — böylece pencere testleri kullanıcının gerçek kısayollarına dokunmaz.
+            if (DeploymentSettings.IsClickOnceDeployment)
+                Common.TaskbarShortcutIcons.RepairOnce();
         }
         catch (Exception ex)
         {

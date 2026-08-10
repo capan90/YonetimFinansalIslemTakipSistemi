@@ -188,6 +188,60 @@ catch {
     Write-Host "        Birincil mekanizma uygulama tarafi AUMID'dir (App.OnStartup)." -ForegroundColor Yellow
 }
 
+# 5) MEVCUT kisayollari ONAR.
+#
+#    Yeni kisayol dogru ikonu alir, ancak DAHA ONCE olusturulmus kisayollar (ozellikle
+#    gorev cubuguna sabitlenmis .lnk) ikonunu KENDI ICINDE tasir. Uygulamanin pencereye
+#    yazdigi RelaunchIconResource bunlari geriye donuk duzeltmez -- Windows o degeri
+#    yalnizca YENI pin olustururken okur. Bu yuzden burada tek tek onarilirlar.
+if ($iconPath) {
+    $folders = @(
+        $desktop,
+        (Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"),
+        (Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch")
+    )
+
+    $appsRoot = Join-Path $env:LOCALAPPDATA "Apps"
+    $repaired = 0
+
+    foreach ($folder in $folders) {
+        if (-not (Test-Path $folder)) { continue }
+
+        Get-ChildItem $folder -Filter *.lnk -ErrorAction SilentlyContinue | ForEach-Object {
+            $lnk = $shell.CreateShortcut($_.FullName)
+
+            # Yalnizca BIZIM baslaticimizi gosteren kisayollara dokunulur.
+            if ($lnk.TargetPath -ne $apprefPath) { return }
+
+            $currentIcon = ($lnk.IconLocation -split ',')[0]
+            $needsFix    = (-not $currentIcon) -or
+                           ($currentIcon -like "$appsRoot*") -or
+                           (-not (Test-Path $currentIcon))
+
+            if ($needsFix -and $currentIcon -ne $iconPath) {
+                $lnk.IconLocation = "$iconPath,0"
+                $lnk.Save()
+
+                # Geri okuyup dogrula
+                $check = $shell.CreateShortcut($_.FullName)
+                if (($check.IconLocation -split ',')[0] -eq $iconPath) {
+                    Write-Host "[OK] Ikon onarildi: $($_.FullName)" -ForegroundColor Green
+                    $script:repaired++
+                }
+                else {
+                    Write-Host "[UYARI] Ikon yazildi ama dogrulanamadi: $($_.FullName)" -ForegroundColor Yellow
+                }
+            }
+        }
+    }
+
+    if ($repaired -gt 0) {
+        # Kabuk ikon onbellegini tazele; aksi halde duzeltme ekrana hemen yansimaz.
+        & "$env:SystemRoot\System32\ie4uinit.exe" -show
+        Write-Host "[OK] $repaired kisayolun ikonu duzeltildi ve onbellek tazelendi." -ForegroundColor Green
+    }
+}
+
 Write-Host ""
 Write-Host "Simdi bu Masaustu kisayoluna SAG TIK -> 'Gorev cubuguna sabitle' yapin." -ForegroundColor Cyan
 Write-Host "Calisan uygulamayi DEGIL, bu kisayolu sabitleyin; boylece pin guncellemelerde kirilmaz." -ForegroundColor Cyan

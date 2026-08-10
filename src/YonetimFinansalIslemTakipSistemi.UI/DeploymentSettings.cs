@@ -38,17 +38,20 @@ internal static class DeploymentSettings
     /// <summary>Yayın klasörünün temel yolu — HealthCheckService ve BackupOptions için.</summary>
     public static string PublishPath => _uncBase;
 
-    // ClickOnce uygulamayı %LOCALAPPDATA%\Apps\ altına kurar.
-    // System.Deployment.Application .NET 9'da mevcut değildir; konum kontrolü güvenilir alternatiftir.
-    private static readonly string ClickOnceInstallBase =
+    /// <summary>
+    /// ClickOnce'ın SÜRÜMLÜ kurulum ağacının kökü (%LOCALAPPDATA%\Apps). Bu ağaçtaki her yol
+    /// güncellemede değişir; kalıcı hiçbir şey (kısayol hedefi, ikon) buraya bağlanmamalıdır.
+    /// TEK KAYNAK — kurulum tespiti ve kısayol ikonu onarımı aynı kökü okur.
+    /// </summary>
+    public static string ClickOnceInstallRoot { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Apps");
 
     /// <summary>
-    /// Uygulama ClickOnce ile mi kurulu? TEK KAYNAK: hem güncelleme akışı hem görev çubuğu
-    /// kimliği bu kararı okur. İki yerde ayrı ayrı hesaplanırsa biri değişip diğeri kalabilir.
+    /// Uygulama ClickOnce ile mi kurulu? System.Deployment.Application .NET 9'da yoktur;
+    /// konum kontrolü güvenilir alternatiftir.
     /// </summary>
     public static bool IsClickOnceDeployment =>
-        AppContext.BaseDirectory.StartsWith(ClickOnceInstallBase, StringComparison.OrdinalIgnoreCase);
+        AppContext.BaseDirectory.StartsWith(ClickOnceInstallRoot, StringComparison.OrdinalIgnoreCase);
 
     public static string VersionJsonPath =>
         Path.Combine(_uncBase, "version.json");

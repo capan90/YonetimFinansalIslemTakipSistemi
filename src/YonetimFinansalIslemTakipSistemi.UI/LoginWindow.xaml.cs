@@ -63,6 +63,10 @@ public partial class LoginWindow : Window
 
         LoadLogo();
         SetVersionText(services.GetRequiredService<IUpdateService>());
+
+        // Görev çubuğu pin'i, uygulamanın SÜRÜMLÜ exe yoluna değil ClickOnce başlatıcısına
+        // bağlanmalı; login penceresi de görev çubuğunda göründüğü için burada da damgalanır.
+        Common.TaskbarIdentity.Apply(this);
     }
 
     /// <summary>

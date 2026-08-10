@@ -25,13 +25,8 @@ public class UpdateService : IUpdateService
     public UpdateService(IErrorNotificationService notifier)
         => _notifier = notifier;
 
-    // ClickOnce uygulamayı %LOCALAPPDATA%\Apps\ altına kurar.
-    // System.Deployment.Application .NET 9'da mevcut değildir; konum kontrolü güvenilir alternatiftir.
-    private static readonly string ClickOnceInstallBase =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Apps");
-
-    public bool IsClickOnceDeployment =>
-        AppContext.BaseDirectory.StartsWith(ClickOnceInstallBase, StringComparison.OrdinalIgnoreCase);
+    // Kurulum tespiti DeploymentSettings'te tek noktada durur (görev çubuğu kimliği de onu okur).
+    public bool IsClickOnceDeployment => DeploymentSettings.IsClickOnceDeployment;
 
     public async Task<UpdateCheckResult> CheckForUpdateAsync()
     {

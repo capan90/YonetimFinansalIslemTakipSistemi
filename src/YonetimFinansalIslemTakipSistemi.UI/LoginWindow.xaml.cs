@@ -41,11 +41,16 @@ public partial class LoginWindow : Window
         // Func<Task> — await ile yazma tamamlanmadan DialogResult=true set edilmez.
         _vm.LoginCompleted = async () =>
         {
-            if (!string.IsNullOrWhiteSpace(_vm.UserName))
+            // "Beni hatırla" kapalıysa daha önce kaydedilmiş ad da TEMİZLENİR;
+            // aksi halde kutuyu kapatmak hiçbir şey yapmamış gibi görünürdü.
+            // Şifre hiçbir durumda saklanmaz.
             {
                 try
                 {
-                    await _prefService.SaveLastUsernameAsync(_vm.UserName);
+                    await _prefService.SaveLastUsernameAsync(
+                        _vm.RememberMe && !string.IsNullOrWhiteSpace(_vm.UserName)
+                            ? _vm.UserName
+                            : string.Empty);
                 }
                 catch (Exception ex)
                 {
@@ -80,11 +85,15 @@ public partial class LoginWindow : Window
         {
             // ViewModel property'si set edilir → TwoWay binding UserNameBox.Text'i günceller
             // → TextChanged → placeholder gizlenir
-            _vm.UserName = lastUsername;
+            _vm.UserName   = lastUsername;
+            _vm.RememberMe = true;
             PasswordBox.Focus();
         }
         else
         {
+            // Kayıtlı ad yoksa kullanıcı ya hiç giriş yapmamıştır ya da kutuyu
+            // kapatmıştır; işaretli göstermek son tercihini yanlış yansıtırdı.
+            _vm.RememberMe = false;
             UserNameBox.Focus();
         }
     }

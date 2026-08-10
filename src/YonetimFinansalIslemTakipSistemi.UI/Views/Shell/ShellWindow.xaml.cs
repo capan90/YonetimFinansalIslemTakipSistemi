@@ -74,6 +74,9 @@ public partial class ShellWindow : Window
         // Kabuk kullanıcının uygulamayı sabitlerken gördüğü pencere olduğu için asıl damga burada.
         Common.TaskbarIdentity.Apply(this);
 
+        // Ekran kilidi — süre kullanıcı ayarından okunur; 0 ise hiçbir şey kurulmaz.
+        InitializeLock();
+
         // Pencere X ile kapatılırsa da açık ekranlara söz hakkı verilir;
         // kaydedilmemiş değişiklik sessizce kaybolmasın.
         Closing += OnClosing;

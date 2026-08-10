@@ -70,4 +70,29 @@ public class DatabaseAuthenticationService : IAuthenticationService
 
         return AuthResult.Ok(user.Id, user.FullName, permissions);
     }
+
+    public async Task<bool> VerifyPasswordAsync(Guid userId, string password)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+
+        // Oturum açıkken kullanıcı silinmiş ya da devre dışı bırakılmış olabilir.
+        // Bu durumda kilit AÇILMAZ — erişimi kaldırılan kişi ekrana geri dönmemeli.
+        if (user is null || !user.IsActive)
+        {
+            await _systemLog.LogWarningAsync("Auth",
+                $"Ekran kilidi açılamadı: hesap bulunamadı veya devre dışı ({userId}).",
+                source: nameof(DatabaseAuthenticationService));
+            return false;
+        }
+
+        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+        {
+            await _systemLog.LogWarningAsync("Auth",
+                $"Ekran kilidi açılamadı: hatalı şifre, kullanıcı '{user.UserName}'.",
+                source: nameof(DatabaseAuthenticationService));
+            return false;
+        }
+
+        return true;
+    }
 }

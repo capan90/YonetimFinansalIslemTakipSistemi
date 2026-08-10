@@ -72,6 +72,60 @@ public class SaveUserPreferenceHandler
         return OperationResult<bool>.Ok(true);
     }
 
+    /// <summary>
+    /// Ekran kilidi süresini kaydeder. 0 = kilit kapalı.
+    ///
+    /// Harf tercihinden AYRI bir metot: iki ayar birbirinden bağımsızdır ve birini
+    /// kaydetmek diğerini istemeden değiştirmemeli. Denetim kaydı da ayrı yazılır,
+    /// böylece "kim kilidi kapattı" sorusunun cevabı günlükte durur.
+    /// </summary>
+    public async Task<OperationResult<bool>> SaveLockTimeoutAsync(int minutes)
+    {
+        if (_userContext.UserId == Guid.Empty)
+            return OperationResult<bool>.Fail("Oturum bilgisi bulunamadı.");
+
+        // Üst sınır bilinçli: 8 saat üstü bir kilit fiilen kilit değildir.
+        if (minutes < 0 || minutes > 480)
+            return OperationResult<bool>.Fail("Kilit süresi 0 ile 480 dakika arasında olmalıdır (0 = kapalı).");
+
+        var existing = await _repository.GetByUserIdAsync(_userContext.UserId);
+        var oldValue = existing?.LockTimeoutMinutes ?? 0;
+
+        if (existing is null)
+        {
+            existing = new UserPreference
+            {
+                Id                 = Guid.NewGuid(),
+                UserId             = _userContext.UserId,
+                LockTimeoutMinutes = minutes,
+                CreatedByUserId    = _userContext.UserId,
+                CreatedAt          = DateTime.UtcNow,
+                IsDeleted          = false
+            };
+            await _repository.AddAsync(existing);
+        }
+        else
+        {
+            existing.LockTimeoutMinutes = minutes;
+            existing.UpdatedByUserId    = _userContext.UserId;
+            existing.UpdatedAt          = DateTime.UtcNow;
+            await _repository.UpdateAsync(existing);
+        }
+
+        await _auditLogService.WriteAsync(
+            AuditAction.UserPreferenceUpdated,
+            _userContext.UserId,
+            _userContext.FullName,
+            "UserPreference", existing.Id,
+            $"Ekran kilidi: {DisplayLock(oldValue)}",
+            $"Ekran kilidi: {DisplayLock(minutes)}");
+
+        return OperationResult<bool>.Ok(true);
+    }
+
+    public static string DisplayLock(int minutes) =>
+        minutes <= 0 ? "Kapalı" : $"{minutes} dakika";
+
     /// <summary>Audit ve UI'da kullanılan Türkçe karşılıklar.</summary>
     public static string Display(TextCasePreference preference) => preference switch
     {

@@ -583,6 +583,25 @@
 
          Mesaj boş ya da null iken şerit görünmez.
     ═══════════════════════════════════════════════════════════════════════ -->
+    <!--
+    ALAN BAZLI HATA. ErrorStrip ekranın tamamına ait bir hatayı bildirir; bu ise
+    TEK BİR GİRİŞ ALANINA aittir ve o alanın hemen altında durur. İkisi ayrı kalır
+    çünkü ölçek ve konum farklıdır — ekran hatası şeritte, alan hatası alanın dibinde.
+    Boş metinde gizlenir: hatasız formda boşluk bırakmaz.
+    -->
+    <Style x:Key="FieldError" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Caption}">
+        <Setter Property="Foreground"   Value="{DynamicResource Theme.Danger}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Text" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="ErrorStrip" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Body}">
         <Setter Property="Foreground"   Value="{DynamicResource Theme.Danger}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>

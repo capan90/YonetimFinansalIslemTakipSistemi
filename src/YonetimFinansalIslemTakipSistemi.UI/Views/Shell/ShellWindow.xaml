@@ -359,5 +359,66 @@
                 </DockPanel>
             </Border>
         </Border>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             EKRAN KİLİDİ (1.0.1.4)
+
+             Belirlenen süre boyunca işlem yapılmazsa ekranın üstüne biner.
+             OTURUM SONLANDIRILMAZ: açık sekmeler, seçili kayıtlar ve
+             kaydedilmemiş veri yerinde kalır — kilit yalnızca ekranı örter.
+             Bu yüzden kilit açma "yeniden giriş" değil, yalnızca şifre
+             doğrulamasıdır (bkz. IAuthenticationService.VerifyPasswordAsync).
+
+             Süreyi kullanıcı kendi ayarlarından belirler; 0 = kapalı.
+             ══════════════════════════════════════════════════════════════ -->
+        <Border x:Name="LockOverlay"
+                Visibility="Collapsed"
+                Background="{DynamicResource Theme.Scrim}"
+                Panel.ZIndex="100">
+
+            <Border Width="380"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource Theme.Surface}"
+                    BorderBrush="{DynamicResource Theme.Border}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="20">
+                <StackPanel>
+                    <TextBlock Text="Ekran kilitlendi"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,4"/>
+                    <TextBlock x:Name="LockUserText"
+                               Style="{StaticResource Text.Caption}"
+                               Margin="0,0,0,14"/>
+
+                    <TextBlock Text="Devam etmek için şifrenizi girin"
+                               Margin="0,0,0,6"/>
+                    <PasswordBox x:Name="LockPasswordBox"
+                                 Padding="6"
+                                 AutomationProperties.Name="Kilit açma şifresi"
+                                 KeyDown="LockPassword_KeyDown"/>
+
+                    <TextBlock x:Name="LockErrorText"
+                               Style="{StaticResource FieldError}"
+                               Margin="2,6,0,0"/>
+
+                    <Button Content="Kilidi Aç"
+                            Margin="0,14,0,0"
+                            Padding="8,6"
+                            IsDefault="False"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="Unlock_Click"/>
+
+                    <Button Content="Oturumu Kapat"
+                            Margin="0,8,0,0"
+                            Padding="8,6"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="LockLogout_Click"
+                            ToolTip="Şifrenizi hatırlamıyorsanız oturumu kapatıp yeniden giriş yapabilirsiniz. Kaydedilmemiş değişiklikler sorulur."/>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </Window>

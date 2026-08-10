@@ -39,6 +39,39 @@
 
     <DockPanel Margin="10">
 
+        <!-- KONSOLİDE VARLIK — üç bakiyenin TL karşılığı toplamı.
+             Bu rakam bir ÇEVRİM sonucudur, kasada duran TL değildir; bu yüzden
+             hangi tarihli kurla çevrildiği hemen yanında yazar. Kur eksikse
+             tutarın eksik olduğu açıkça söylenir (bkz. GetConsolidatedBalanceHandler). -->
+        <!-- Zemin Theme.Surface: Theme.Secondary temayla DÖNMEYEN koyu bir yüzeydir ve
+             üstündeki Theme.Text açık temada okunmaz kalırdı (ölçüldü: 2,15:1). -->
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource Theme.Surface}"
+                BorderBrush="{DynamicResource Theme.Border}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,0,0,8">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left"
+                           Text="Toplam Varlık (TL karşılığı)"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"/>
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding ConsolidatedTotal, StringFormat=N2}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           FontSize="18"
+                           FontWeight="Bold"/>
+                <TextBlock Text="{Binding ConsolidatedNote}"
+                           Margin="12,0,12,0"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Style="{StaticResource Text.Caption}"
+                           ToolTip="{Binding ConsolidatedNote}"/>
+            </DockPanel>
+        </Border>
+
         <!-- Bakiye Kartları — para birimi başına ayrı kart.
              Kart tıklanınca o para birimine filtre uygulanır (Faz C bonus);
              bu yüzden Border değil Button, klavyeyle de erişilebilsin diye. -->

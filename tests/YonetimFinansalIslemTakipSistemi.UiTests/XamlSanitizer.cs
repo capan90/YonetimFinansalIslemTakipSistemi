@@ -64,14 +64,34 @@ public static class XamlSanitizer
 
     private static IReadOnlyList<string> HandlerNames(string xamlPath)
     {
-        var codeBehind = xamlPath + ".cs";
-        if (!File.Exists(codeBehind)) return [];
+        // Kod-arkası TEK dosya olmak zorunda değil: kısmi sınıf parçalara ayrılabilir
+        // (ör. ShellWindow.xaml.cs + ShellWindow.Lock.cs). Yalnızca "<xaml>.cs"
+        // taransaydı diğer parçadaki işleyiciler bulunamaz, XAML ham hâlde
+        // ayrıştırılırken "imza uyumsuz" hatası verirdi — üründe olmayan bir hata.
+        var directory = Path.GetDirectoryName(xamlPath);
+        if (directory is null) return [];
+
+        var baseName = Path.GetFileNameWithoutExtension(xamlPath);   // "ShellWindow.xaml" → "ShellWindow"
+
+        var candidates = new List<string>();
+
+        var primary = xamlPath + ".cs";
+        if (File.Exists(primary)) candidates.Add(primary);
+
+        // ShellWindow.*.cs — kısmi sınıfın diğer parçaları
+        candidates.AddRange(
+            Directory.EnumerateFiles(directory, baseName + ".*.cs")
+                     .Where(p => !p.Equals(primary, StringComparison.OrdinalIgnoreCase)));
+
+        if (candidates.Count == 0) return [];
 
         // Metot bildirimlerini yakalar: "private void Foo(", "public async void Bar("
-        var source = File.ReadAllText(codeBehind, Encoding.UTF8);
-        return Regex.Matches(source, @"\b(?:private|public|protected|internal)\s+(?:async\s+)?[\w<>,\[\]\?\. ]+?\s+(?<name>\w+)\s*\(")
-                    .Select(m => m.Groups["name"].Value)
-                    .Distinct(StringComparer.Ordinal)
-                    .ToList();
+        return candidates
+            .SelectMany(path => Regex.Matches(
+                File.ReadAllText(path, Encoding.UTF8),
+                @"\b(?:private|public|protected|internal)\s+(?:async\s+)?[\w<>,\[\]\?\. ]+?\s+(?<name>\w+)\s*\("))
+            .Select(m => m.Groups["name"].Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
     }
 }

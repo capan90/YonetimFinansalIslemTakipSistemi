@@ -41,9 +41,11 @@ public partial class ReportPreviewView : UserControl
         EmptyState.Visibility    = Visibility.Collapsed;
         PaperScroller.Visibility = Visibility.Visible;
 
-        ApplyHeader(header);
+        // Dönem künyedeki "Tarih" satırından gelir; burada İKİNCİ KEZ yazılmaz.
+        ApplyHeader(header is null
+            ? new ReportHeaderInfo(null, null, DateTime.Now, "Finansal Rapor", FormatDateRange(report))
+            : header with { Period = header.Period ?? FormatDateRange(report) });
 
-        DateRangeText.Text     = FormatDateRange(report);
         FilterSummaryText.Text = BuildFilterSummary(report);
         FilterSummaryText.Visibility = string.IsNullOrEmpty(FilterSummaryText.Text)
             ? Visibility.Collapsed
@@ -106,11 +108,22 @@ public partial class ReportPreviewView : UserControl
         BuildTotalsPanel(report);
     }
 
+    /// <summary>
+    /// Künyeyi uygular. Kullanıcının "Raporda Gösterilecek Bilgiler" seçimleri
+    /// burada da geçerlidir — önizleme ile PDF ayrışırsa kullanıcı gördüğünden
+    /// farklı bir belge basar.
+    ///
+    /// İKİ TARİH, İKİ ANLAM:
+    ///   "Rapor Tarihi" = belgenin üretildiği an (GeneratedAt)
+    ///   "Tarih"        = filtrede seçilen dönem  (Period)
+    /// </summary>
     private void ApplyHeader(ReportHeaderInfo? header)
     {
-        if (header?.Logo is { Length: > 0 } bytes)
+        var showLogo = header?.ShowLogo != false && header?.Logo is { Length: > 0 };
+
+        if (showLogo)
         {
-            HeaderLogo.Source     = LoadImage(bytes);
+            HeaderLogo.Source     = LoadImage(header!.Logo!);
             HeaderLogo.Visibility = HeaderLogo.Source is null ? Visibility.Collapsed : Visibility.Visible;
         }
         else
@@ -118,15 +131,26 @@ public partial class ReportPreviewView : UserControl
             HeaderLogo.Visibility = Visibility.Collapsed;
         }
 
-        GeneratedByText.Text = string.IsNullOrWhiteSpace(header?.GeneratedBy)
-            ? string.Empty
-            : $"Oluşturan: {header!.GeneratedBy}";
-        GeneratedByText.Visibility = string.IsNullOrEmpty(GeneratedByText.Text)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        var showBy = header?.ShowGeneratedBy != false && !string.IsNullOrWhiteSpace(header?.GeneratedBy);
 
-        var stamp = header?.GeneratedAt ?? DateTime.Now;
-        GeneratedAtText.Text = $"Alındığı tarih: {stamp:dd.MM.yyyy HH:mm}";
+        GeneratedByText.Text       = showBy ? $"Oluşturan: {header!.GeneratedBy}" : string.Empty;
+        GeneratedByText.Visibility = showBy ? Visibility.Visible : Visibility.Collapsed;
+
+        if (header?.ShowGeneratedAt != false)
+        {
+            var stamp = header?.GeneratedAt ?? DateTime.Now;
+            GeneratedAtText.Text       = $"Rapor Tarihi : {stamp:dd.MM.yyyy HH:mm}";
+            GeneratedAtText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            GeneratedAtText.Visibility = Visibility.Collapsed;
+        }
+
+        var showPeriod = header?.ShowPeriod != false && !string.IsNullOrWhiteSpace(header?.Period);
+
+        PeriodText.Text       = showPeriod ? $"Tarih : {header!.Period}" : string.Empty;
+        PeriodText.Visibility = showPeriod ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static BitmapImage? LoadImage(byte[] bytes)

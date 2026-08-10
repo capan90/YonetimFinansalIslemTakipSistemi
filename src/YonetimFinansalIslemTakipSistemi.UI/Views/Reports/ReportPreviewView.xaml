@@ -47,22 +47,27 @@
                                VerticalAlignment="Top"
                                Stretch="Uniform"
                                Visibility="Collapsed"/>
+                        <!-- Sağ künye: "Rapor Tarihi" ÜSTTE, "Tarih" hemen ALTINDA.
+                             İkisi farklı anlamdadır: biri belgenin üretildiği an,
+                             diğeri filtrede seçilen dönem. -->
                         <StackPanel x:Name="HeaderMeta"
                                     DockPanel.Dock="Right"
                                     HorizontalAlignment="Right">
-                            <TextBlock x:Name="GeneratedByText"
+                            <TextBlock x:Name="GeneratedAtText"
                                        Style="{StaticResource Print.Caption}"
                                        HorizontalAlignment="Right"/>
-                            <TextBlock x:Name="GeneratedAtText"
+                            <TextBlock x:Name="PeriodText"
                                        Style="{StaticResource Print.Caption}"
                                        HorizontalAlignment="Right"/>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="Finansal Rapor" Style="{StaticResource Print.H1}"/>
-                            <TextBlock x:Name="DateRangeText" Style="{StaticResource Print.Caption}"/>
+                            <TextBlock x:Name="GeneratedByText"
+                                       Style="{StaticResource Print.Caption}"/>
                         </StackPanel>
                     </DockPanel>
 
+                    <!-- Filtreler: TARİH BURADA TEKRARLANMAZ, yukarıda yazılı. -->
                     <TextBlock x:Name="FilterSummaryText"
                                Style="{StaticResource Print.Caption}"
                                FontStyle="Italic"

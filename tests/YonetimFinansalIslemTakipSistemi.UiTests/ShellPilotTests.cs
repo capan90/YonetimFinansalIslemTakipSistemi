@@ -403,13 +403,17 @@ public class ShellPilotTests
     }
 
     /// <summary>
-    /// Harf Duyarlılığı finans kabuğundan erişilebilir olmalı — kişisel ayar,
-    /// yetki gerektirmez ve kabuğa geçişte kaybolmamalı.
+    /// Kişisel tercihler kabuktan erişilebilir olmalı — yetki gerektirmez ve
+    /// kabuğa geçişte kaybolmamalı.
+    ///
+    /// Menü adı 1.0.1.4'te "Harf Duyarlılığı" → "Kullanıcı Ayarlarım" oldu: aynı
+    /// pencere artık otomatik ekran kilidi süresini de barındırıyor ve eski adla
+    /// kullanıcı kilit ayarını orada aramıyordu.
     /// </summary>
     [Fact]
-    public void Harf_duyarliligi_kabuktan_erisilebilir()
+    public void Kisisel_ayarlar_kabuktan_erisilebilir()
     {
-        Assert.Contains("Harf Duyarlılığı", ShellWindowMarkup, StringComparison.Ordinal);
+        Assert.Contains("Kullanıcı Ayarlarım", ShellWindowMarkup, StringComparison.Ordinal);
         Assert.Contains("OpenTextCaseSettings_Click", ShellWindowMarkup, StringComparison.Ordinal);
         Assert.Contains("TextCaseSettingsWindow", ShellWindowCode, StringComparison.Ordinal);
     }

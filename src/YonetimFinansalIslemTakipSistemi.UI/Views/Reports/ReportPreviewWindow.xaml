@@ -1,0 +1,45 @@
+<Window x:Class="YonetimFinansalIslemTakipSistemi.UI.Views.Reports.ReportPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:YonetimFinansalIslemTakipSistemi.UI.Views.Reports"
+        Title="Rapor Önizleme"
+        Height="720" Width="920"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Icon="pack://application:,,,/Assets/AppIcon.ico">
+
+    <!--
+    İKİ KATMAN:
+      1) Pencere çerçevesi + araç çubuğu  → aktif uygulama teması (Theme.*)
+      2) Kâğıt (ReportPreviewView içi)    → sabit baskı renkleri
+
+    Önizleme İÇERİĞİ ReportPreviewView'da durur; bu pencere yalnızca onu
+    barındırır. Böylece görünüm tek yerde tanımlıdır — pencere ile başka bir
+    yerdeki önizleme ayrışamaz.
+    -->
+
+    <DockPanel Margin="16">
+
+        <Border DockPanel.Dock="Bottom"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource Theme.Border}"
+                Padding="0,10,0,0"
+                Margin="0,10,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource Text.Caption}"
+                           Text="Önizleme, PDF/Excel çıktısıyla aynı sabit renkleri kullanır."/>
+                <Button DockPanel.Dock="Right"
+                        Content="Kapat"
+                        Width="90"
+                        HorizontalAlignment="Right"
+                        IsCancel="True"
+                        Style="{StaticResource SecondaryButton}"/>
+            </DockPanel>
+        </Border>
+
+        <local:ReportPreviewView x:Name="Preview"/>
+
+    </DockPanel>
+</Window>

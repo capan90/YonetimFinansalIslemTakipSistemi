@@ -33,7 +33,24 @@ public partial class ShellWindow
     /// <summary>Kilit ekranda mı — testler ve kapanış akışı için.</summary>
     internal bool IsLocked => _isLocked;
 
+    private bool _lockActivityHooked;
+
     private async void InitializeLock()
+    {
+        // Pencere kapanınca zamanlayıcı durur; aksi halde kapalı pencereye tik atardı.
+        Closed += (_, _) => StopLockTimer();
+
+        await ReloadLockSettingsAsync();
+    }
+
+    /// <summary>
+    /// Kilit süresini tercihlerden (yeniden) okur ve zamanlayıcıyı ona göre kurar.
+    ///
+    /// Ayar ekranından çıkıldığında da çağrılır: kullanıcı süreyi değiştirip yeniden
+    /// giriş yapmak zorunda kalmasın. Süre 0'a çekilirse zamanlayıcı DURDURULUR —
+    /// kapattığını sanan kullanıcının ekranı yine de kilitlenmemeli.
+    /// </summary>
+    internal async Task ReloadLockSettingsAsync()
     {
         try
         {
@@ -49,27 +66,41 @@ public partial class ShellWindow
             _lockTimeoutMinutes = 0;
         }
 
-        if (_lockTimeoutMinutes <= 0) return;
+        if (_lockTimeoutMinutes <= 0)
+        {
+            StopLockTimer();
+            return;
+        }
 
-        // Girdi izleme: yalnızca ÖNİZLEME olaylarına bağlanır, böylece ekranların
-        // kendi işleyicileri etkilenmez ve hiçbir tıklama yutulmaz.
-        PreviewMouseMove    += OnUserActivity;
-        PreviewMouseDown    += OnUserActivity;
-        PreviewKeyDown      += OnUserActivity;
-        PreviewTextInput    += OnUserActivity;
+        HookActivityTracking();
 
         _lastActivityUtc = DateTime.UtcNow;
 
-        // Dakikada bir yeterli: saniyelik kontrol boşuna uyandırma yapar.
+        if (_lockTimer is not null) return;   // zaten çalışıyor, süre yeni değerden okunur
+
+        // Saniyelik kontrol boşuna uyandırma yapar; 20 saniyelik çözünürlük yeterli.
         _lockTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
             Interval = TimeSpan.FromSeconds(20)
         };
         _lockTimer.Tick += OnLockTimerTick;
         _lockTimer.Start();
+    }
 
-        // Pencere kapanınca zamanlayıcı durur; aksi halde kapalı pencereye tik atardı.
-        Closed += (_, _) => StopLockTimer();
+    /// <summary>
+    /// Girdi izleme: yalnızca ÖNİZLEME olaylarına bağlanır, böylece ekranların kendi
+    /// işleyicileri etkilenmez ve hiçbir tıklama yutulmaz. Bir kez bağlanır —
+    /// ayar her kaydedildiğinde tekrar bağlansaydı kopya abonelik birikirdi.
+    /// </summary>
+    private void HookActivityTracking()
+    {
+        if (_lockActivityHooked) return;
+        _lockActivityHooked = true;
+
+        PreviewMouseMove += OnUserActivity;
+        PreviewMouseDown += OnUserActivity;
+        PreviewKeyDown   += OnUserActivity;
+        PreviewTextInput += OnUserActivity;
     }
 
     private void StopLockTimer()

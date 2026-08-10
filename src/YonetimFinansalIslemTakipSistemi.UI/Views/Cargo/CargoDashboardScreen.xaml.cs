@@ -508,7 +508,17 @@ public partial class CargoDashboardScreen : UserControl, IShellCloseSource, IShe
         try
         {
             var exporter = _services.GetRequiredService<ICargoReportPdfExporter>();
-            var bytes    = exporter.Export(_lastReport);
+
+            // KÜNYE GEÇİLMELİ. Parametre isteğe bağlı olduğu için burada hiç
+            // verilmiyordu; kargo PDF'i bu yüzden logosuz ve "oluşturan" bilgisi
+            // olmadan basılıyordu. Finans raporuyla AYNI kurucu kullanılır.
+            var header = Common.ReportHeader.Build(
+                _services,
+                reportTitle: "Kargo Raporu",
+                period:      null,                       // dönem DTO'dan türetilir (exporter)
+                filters:     _lastReport.FilterSummary);
+
+            var bytes = exporter.Export(_lastReport, header);
             File.WriteAllBytes(dialog.FileName, bytes);
 
             ExportResultBlock.Text        = $"PDF kaydedildi: {dialog.FileName}";

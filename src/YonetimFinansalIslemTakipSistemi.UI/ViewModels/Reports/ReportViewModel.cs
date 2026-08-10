@@ -310,7 +310,48 @@ public class ReportViewModel : INotifyPropertyChanged
     public string CaptureFiltersJson() =>
         JsonSerializer.Serialize(new ReportFilterState(
             StartDate, EndDate, SelectedTransactionType, SelectedCurrencyType,
-            DescriptionFilter, ShowTransactionDetails));
+            DescriptionFilter, ShowTransactionDetails,
+            ShowLogo, ShowGeneratedBy, ShowGeneratedAt, ShowPeriod));
+
+    // ── Künyede gösterilecek bilgiler ──────────────────────────────────────
+    //
+    // Kullanıcı hangi bilgilerin rapora basılacağını seçer. Seçim ÖNİZLEMEDE ve
+    // PDF'te aynı şekilde uygulanır — ikisi ayrı davranırsa kullanıcı gördüğünden
+    // farklı bir belge basar.
+
+    private bool _showLogo        = true;
+    private bool _showGeneratedBy = true;
+    private bool _showGeneratedAt = true;
+    private bool _showPeriod      = true;
+
+    public bool ShowLogo
+    {
+        get => _showLogo;
+        set { _showLogo = value; OnPropertyChanged(); OnPropertyChanged(nameof(HeaderOptions)); }
+    }
+
+    public bool ShowGeneratedBy
+    {
+        get => _showGeneratedBy;
+        set { _showGeneratedBy = value; OnPropertyChanged(); OnPropertyChanged(nameof(HeaderOptions)); }
+    }
+
+    /// <summary>Raporun ÜRETİLDİĞİ an — künyede "Rapor Tarihi".</summary>
+    public bool ShowGeneratedAt
+    {
+        get => _showGeneratedAt;
+        set { _showGeneratedAt = value; OnPropertyChanged(); OnPropertyChanged(nameof(HeaderOptions)); }
+    }
+
+    /// <summary>Filtrede seçilen tarih aralığı — künyede "Tarih".</summary>
+    public bool ShowPeriod
+    {
+        get => _showPeriod;
+        set { _showPeriod = value; OnPropertyChanged(); OnPropertyChanged(nameof(HeaderOptions)); }
+    }
+
+    public ReportHeaderOptions HeaderOptions =>
+        new(ShowLogo, ShowGeneratedBy, ShowGeneratedAt, ShowPeriod);
 
     /// <summary>
     /// Şablondaki filtreleri ekrana uygular. Bozuk ya da eski biçimli JSON
@@ -339,6 +380,11 @@ public class ReportViewModel : INotifyPropertyChanged
         SelectedCurrencyType    = state.CurrencyType;
         DescriptionFilter       = state.Description;
         ShowTransactionDetails  = state.ShowDetails;
+
+        ShowLogo        = state.ShowLogo;
+        ShowGeneratedBy = state.ShowGeneratedBy;
+        ShowGeneratedAt = state.ShowGeneratedAt;
+        ShowPeriod      = state.ShowPeriod;
     }
 
     public async Task LoadAsync()
@@ -482,7 +528,15 @@ public record ReportFilterState(
     string?   TransactionType,
     string?   CurrencyType,
     string?   Description,
-    bool      ShowDetails);
+    bool      ShowDetails,
+
+    // Künyede gösterilecek bilgiler. Şablonla BİRLİKTE saklanır — ikinci bir
+    // tercih sistemi kurulmaz. Eski şablonlarda bu alanlar yoktur ve varsayılan
+    // (hepsi açık) değeriyle gelir; görünüm değişmez.
+    bool ShowLogo        = true,
+    bool ShowGeneratedBy = true,
+    bool ShowGeneratedAt = true,
+    bool ShowPeriod      = true);
 
 /// <summary>
 /// DataGrid bağlaması için düzleştirilmiş işlem türü satırı.

@@ -16,10 +16,15 @@ namespace YonetimFinansalIslemTakipSistemi.UI.Views.Reports;
 
 public partial class ReportScreen : UserControl
 {
+    /// <summary>
+    /// Alt pencerelerin sahibi AĞAÇTAN bulunur: aynı ekran hem kabuk sekmesinde
+    /// hem başka bir barındırıcıda durabilir; sabit bir pencereye bağlanırsa
+    /// diğerinde sahipsiz diyalog açardı.
+    /// </summary>
+    private Window? HostWindow => Window.GetWindow(this);
+
     private readonly IServiceProvider _services;
     private readonly ReportViewModel  _vm;
-
-    private GridLength _previewWidth = new(480);
 
     public ReportScreen(IServiceProvider services)
     {
@@ -28,9 +33,6 @@ public partial class ReportScreen : UserControl
         _vm         = services.GetRequiredService<ReportViewModel>();
         DataContext = _vm;
 
-        // Önizleme rapor her yenilendiğinde tazelenir — ayrı bir "önizle" adımı yok.
-        _vm.PropertyChanged += OnViewModelPropertyChanged;
-
         ScreenData.Bind(this, async () =>
         {
             await _vm.LoadAsync();
@@ -38,47 +40,34 @@ public partial class ReportScreen : UserControl
         });
     }
 
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    /// <summary>
+    /// Önizlemeyi ayrı pencerede açar. Dışa aktarmadan BAĞIMSIZDIR: kullanıcı
+    /// önizleme açmadan da PDF/Excel/CSV alabilir.
+    /// </summary>
+    private void Preview_Click(object sender, RoutedEventArgs e)
     {
-        // LastReportDto her yüklemede yeniden atanır; HasReport onun sinyalidir.
-        if (e.PropertyName == nameof(ReportViewModel.HasReport))
-            RefreshPreview();
-    }
+        if (_vm.LastReportDto is null) return;
 
-    private void RefreshPreview() => Preview.Show(_vm.LastReportDto, BuildHeader());
+        new ReportPreviewWindow(_vm.LastReportDto, BuildHeader()) { Owner = HostWindow }
+            .ShowDialog();
+    }
 
     /// <summary>
-    /// Rapor künyesi: logo + oluşturan + zaman. Önizleme ve dışa aktarma AYNI
-    /// künyeyi kullanır; ekranda görülen ile kâğıda basılan ayrışmasın.
+    /// Rapor künyesi. Önizleme ve dışa aktarma AYNI künyeyi kullanır; ekranda
+    /// görülen ile kâğıda basılan ayrışmasın. Kullanıcının onay kutusu seçimleri
+    /// buradan geçer.
     /// </summary>
-    private ReportHeaderInfo BuildHeader()
-    {
-        var userContext = _services.GetService<IUserContext>();
-
-        return new ReportHeaderInfo(
-            CompanyLogo.Load(),
-            userContext?.FullName,
-            DateTime.Now);
-    }
-
-    private void TogglePreview_Click(object sender, RoutedEventArgs e)
-    {
-        var visible = PreviewPanel.Visibility == Visibility.Visible;
-
-        if (visible)
-        {
-            _previewWidth            = PreviewColumn.Width;
-            PreviewColumn.Width      = new GridLength(0);
-            PreviewPanel.Visibility  = Visibility.Collapsed;
-            TogglePreviewButton.Content = "Göster";
-        }
-        else
-        {
-            PreviewColumn.Width      = _previewWidth;
-            PreviewPanel.Visibility  = Visibility.Visible;
-            TogglePreviewButton.Content = "Gizle";
-        }
-    }
+    private ReportHeaderInfo BuildHeader() =>
+        ReportHeader.Build(
+            _services,
+            reportTitle: "Finansal Rapor",
+            period:      _vm.LastReportDto is null
+                             ? null
+                             : ReportPreviewView.FormatDateRange(_vm.LastReportDto),
+            filters:     _vm.LastReportDto is null
+                             ? null
+                             : ReportPreviewView.BuildFilterSummary(_vm.LastReportDto),
+            options:     _vm.HeaderOptions);
 
     // ── Dışa aktarma ─────────────────────────────────────────────────────
 

@@ -127,15 +127,73 @@ public class SprintReportsUxTests
         Assert.Contains("WriteExportAudit", clipboard, StringComparison.Ordinal);
     }
 
-    /// <summary>Önizleme ayrı pencere DEĞİL, ekranın parçası olmalı.</summary>
+    /// <summary>
+    /// ÖNİZLEME AYRI PENCEREDE. Sağ panelde canlı önizleme denendi; manuel testte
+    /// rapor çalışma alanını daralttığı için geri alındı. Ekranda görünür bir
+    /// "Önizleme" düğmesi olmalı, panel ve gizle/göster durumu OLMAMALI.
+    /// </summary>
     [Fact]
-    public void Onizleme_ekranin_icinde()
+    public void Onizleme_ayri_pencerede_aciliyor()
     {
-        Assert.Contains("ReportPreviewView", UiFile("Views", "Reports", "ReportScreen.xaml"), StringComparison.Ordinal);
+        var xaml = UiFile("Views", "Reports", "ReportScreen.xaml");
+        var code = UiFile("Views", "Reports", "ReportScreen.xaml.cs");
 
-        var removed = Path.Combine(UiSourceLocator.UiProjectDirectory,
-                                   "Views", "Reports", "ReportPreviewWindow.xaml");
-        Assert.False(File.Exists(removed), "Ayrı önizleme penceresi hâlâ duruyor.");
+        Assert.Contains("Click=\"Preview_Click\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("new ReportPreviewWindow(", code, StringComparison.Ordinal);
+
+        Assert.True(File.Exists(Path.Combine(UiSourceLocator.UiProjectDirectory,
+                                             "Views", "Reports", "ReportPreviewWindow.xaml")),
+                    "Önizleme penceresi yok.");
+    }
+
+    /// <summary>Panel ve gizle/göster durumu tamamen kalkmalı — yarım kalmış bir kalıntı bırakılmaz.</summary>
+    [Fact]
+    public void Sag_panel_onizlemesi_tamamen_kaldirildi()
+    {
+        var xaml = UiFile("Views", "Reports", "ReportScreen.xaml");
+        var code = UiFile("Views", "Reports", "ReportScreen.xaml.cs");
+
+        Assert.DoesNotContain("PreviewPanel",   xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("PreviewColumn",  xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("GridSplitter",   xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("TogglePreview",  xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("TogglePreview",  code, StringComparison.Ordinal);
+        Assert.DoesNotContain("_previewWidth",  code, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Önizleme görünümü TEK yerde tanımlı kalmalı: pencere yalnızca barındırır.
+    /// İki ayrı önizleme işaretlemesi tutulsaydı biri güncellenip diğeri unutulurdu.
+    /// </summary>
+    [Fact]
+    public void Onizleme_gorunumu_tek_yerde()
+    {
+        var window = UiFile("Views", "Reports", "ReportPreviewWindow.xaml");
+
+        Assert.Contains("ReportPreviewView", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("DataGridTextColumn", window, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// DIŞA AKTARMA ÖNİZLEMEDEN BAĞIMSIZ: menü her zaman ekranda durur ve
+    /// önizleme penceresi dışa aktarma düğmesi taşımaz.
+    /// </summary>
+    [Fact]
+    public void Disa_aktarma_onizlemeye_bagli_degil()
+    {
+        Assert.Contains("Dışa Aktar", UiFile("Views", "Reports", "ReportScreen.xaml"), StringComparison.Ordinal);
+
+        // Önizleme penceresi dışa aktarma EYLEMİ taşımamalı. Açıklama metninde
+        // "PDF/Excel" geçebilir (çıktıyla aynı göründüğünü söyler) — aranan şey
+        // düğme/işleyici olmalı, kelime değil.
+        var window = UiFile("Views", "Reports", "ReportPreviewWindow.xaml");
+
+        Assert.DoesNotContain("Click=\"Save",   window, StringComparison.Ordinal);
+        Assert.DoesNotContain("Click=\"Export", window, StringComparison.Ordinal);
+
+        var code = UiFile("Views", "Reports", "ReportPreviewWindow.xaml.cs");
+        Assert.DoesNotContain("IReportExportService", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("SaveFileDialog",       code, StringComparison.Ordinal);
     }
 
     // ── Tarih kısayolları ────────────────────────────────────────────────
@@ -286,7 +344,116 @@ public class SprintReportsUxTests
         Assert.Contains("?? 0", handler, StringComparison.Ordinal);
 
         var code = UiFile("Views", "Shell", "ShellWindow.Lock.cs");
-        Assert.Contains("if (_lockTimeoutMinutes <= 0) return;", code, StringComparison.Ordinal);
+        Assert.Contains("if (_lockTimeoutMinutes <= 0)", code, StringComparison.Ordinal);
+        Assert.Contains("StopLockTimer();", code, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Süre değişince MEVCUT oturumda geçerli olmalı: kullanıcı ayarı değiştirip
+    /// yeniden giriş yapmak zorunda kalmasın. Kapalıya çekilirse zamanlayıcı durur.
+    /// </summary>
+    [Fact]
+    public void Kilit_suresi_ayardan_sonra_hemen_uygulaniyor()
+    {
+        var shell = UiFile("Views", "Shell", "ShellWindow.xaml.cs");
+        var lockCode = UiFile("Views", "Shell", "ShellWindow.Lock.cs");
+
+        Assert.Contains("ReloadLockSettingsAsync()", shell, StringComparison.Ordinal);
+        Assert.Contains("internal async Task ReloadLockSettingsAsync()", lockCode, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Ayar her kaydedildiğinde girdi aboneliği TEKRAR eklenmemeli; kopya abonelik
+    /// birikirse aynı olay defalarca işlenir (bkz. Faz F4 tema aboneliği hatası).
+    /// </summary>
+    [Fact]
+    public void Girdi_aboneligi_bir_kez_ekleniyor()
+    {
+        var code = UiFile("Views", "Shell", "ShellWindow.Lock.cs");
+
+        Assert.Contains("if (_lockActivityHooked) return;", code, StringComparison.Ordinal);
+    }
+
+    /// <summary>Kilit ayarı kullanıcının BULABİLECEĞİ bir yerde olmalı.</summary>
+    [Fact]
+    public void Kilit_ayari_menuden_erisilebilir()
+    {
+        var shell = UiFile("Views", "Shell", "ShellWindow.xaml");
+
+        // Menü adı yalnızca "Harf Duyarlılığı" olsaydı kullanıcı kilit ayarını
+        // orada aramazdı — nitekim manuel testte bulunamadı.
+        Assert.Contains("Kullanıcı Ayarlarım", shell, StringComparison.Ordinal);
+        Assert.DoesNotContain("Content=\"Harf Duyarlılığı\"", shell, StringComparison.Ordinal);
+
+        var settings = UiFile("Views", "Settings", "TextCaseSettingsWindow.xaml");
+        Assert.Contains("LockTimeoutCombo", settings, StringComparison.Ordinal);
+    }
+
+    // ── Mail ayarları adlandırması ───────────────────────────────────────
+
+    /// <summary>
+    /// Mail menüsünün TEK girişi olmalı.
+    ///
+    /// İlk turda etiketleri ayırmayı denedim ("Sistem Mail Ayarları" /
+    /// "Mail Ayarlarım") ama manuel kullanımda ikisi de AYNI pencereyi AYNI
+    /// alanlarla açtığı için ayrım kullanıcıya ulaşmadı. Mükerrer giriş kaldırıldı.
+    /// Ayrıntılı sözleşme: ReportHeaderRevisionTests.
+    /// </summary>
+    [Fact]
+    public void Mail_menusu_tek_giris()
+    {
+        var shell = UiSourceLocator.MarkupOnly(UiFile("Views", "Shell", "ShellWindow.xaml"));
+
+        Assert.Contains("Content=\"Mail Ayarları\"", shell, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mail Ayarlarım",      shell, StringComparison.Ordinal);
+    }
+
+    // ── Kargo PDF künyesi ────────────────────────────────────────────────
+
+    /// <summary>
+    /// KÜNYE TEK ÜRETİCİDEN. Finans ve kargo aynı başlığı basar; iki ayrı
+    /// formatter tutulduğu için künye finansa eklenmiş, kargoya hiç ulaşmamıştı.
+    /// </summary>
+    [Theory]
+    [InlineData("ReportExportService.cs")]
+    [InlineData("QuestPdfCargoReportExporter.cs")]
+    public void Pdf_kunyesi_ortak_ureticiden(string file)
+    {
+        var source = RepoFile("src", "YonetimFinansalIslemTakipSistemi.Infrastructure", "Services", file);
+
+        Assert.Contains("ReportPdfHeader.Compose", source, StringComparison.Ordinal);
+    }
+
+    /// <summary>Kargo künyesi istenen tüm alanları taşımalı.</summary>
+    [Fact]
+    public void Kargo_kunyesi_tam()
+    {
+        var cargo = RepoFile("src", "YonetimFinansalIslemTakipSistemi.Infrastructure",
+                             "Services", "QuestPdfCargoReportExporter.cs");
+
+        Assert.Contains("ReportTitle = \"Kargo Raporu\"", cargo, StringComparison.Ordinal);
+        Assert.Contains("Period      = ReportPdfHeader.FormatPeriod", cargo, StringComparison.Ordinal);
+        Assert.Contains("Filters     = report.FilterSummary", cargo, StringComparison.Ordinal);
+
+        var header = RepoFile("src", "YonetimFinansalIslemTakipSistemi.Infrastructure",
+                              "Services", "ReportPdfHeader.cs");
+
+        Assert.Contains("Oluşturan:", header, StringComparison.Ordinal);
+        Assert.Contains(".Image(", header, StringComparison.Ordinal);
+
+        // Zaman damgasının adı ikinci turda "Alındığı tarih" → "Rapor Tarihi"
+        // oldu; sıra ve tekrar kuralları ReportHeaderRevisionTests'te.
+        Assert.Contains("Rapor Tarihi :", header, StringComparison.Ordinal);
+    }
+
+    /// <summary>Dönem ifadesi iki raporda AYNI biçimde yazılmalı.</summary>
+    [Fact]
+    public void Donem_bicimi_ortak()
+    {
+        var header = RepoFile("src", "YonetimFinansalIslemTakipSistemi.Infrastructure",
+                              "Services", "ReportPdfHeader.cs");
+
+        Assert.Contains("public static string FormatPeriod", header, StringComparison.Ordinal);
     }
 
     /// <summary>Doğrulama yapılamıyorsa kilit AÇILMAZ — bağlantı yokluğu kilidi geçersiz kılmamalı.</summary>

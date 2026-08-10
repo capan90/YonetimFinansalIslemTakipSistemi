@@ -185,6 +185,13 @@ public class ThemeConstantSurfaceTests
 
             // Vurgu yüzeyi — her iki temada da doygun renk
             "Theme.Secondary",
+
+            // Birincil vurgu yüzeyi — "Dışa Aktar" menüsüyle listeye girdi.
+            // Yeni bir yüzey değil: birincil düğme zemini hep buydu, ama
+            // TemplateBinding üzerinden veriliyordu ve tarama görmüyordu.
+            // Şablon zemini doğrudan yazdığı için artık ölçülüyor. Eşi
+            // Theme.OnPrimary'dir; gövde metni bu zemine YAZILMAZ.
+            "Theme.Primary",
         ];
 
         var bulunan = SurfaceTokens().Where(t => !CarriesBodyText(t)).ToArray();

@@ -13,19 +13,35 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Satır 1: Tarih + Dışa Aktar/Yenile -->
                 <DockPanel Grid.Row="0" Margin="0,0,0,6">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <!-- ÖNİZLEME ayrı pencerede açılır. Sağ panelde canlı önizleme
+                             denendi ve rapor çalışma alanını daralttığı için geri alındı. -->
+                        <Button Content="Önizleme"
+                                Width="90"
+                                Margin="0,0,6,0"
+                                Style="{StaticResource SecondaryButton}"
+                                IsEnabled="{Binding HasReport}"
+                                ToolTip="Raporu ayrı bir pencerede, çıktıyla aynı görünümde gösterir."
+                                Click="Preview_Click"/>
+
                         <!-- TEK DÜĞME + AÇILIR MENÜ: dört biçim tek yerden.
                              Menu kullanılıyor çünkü açılır oku ve klavye gezinmesini
-                             kendisi getirir; ayrı bir popup mantığı yazmak gerekmez. -->
+                             kendisi getirir; ayrı bir popup mantığı yazmak gerekmez.
+
+                             ÖNİZLEMEDEN BAĞIMSIZDIR: dışa aktarmak için önizleme
+                             açmak gerekmez; menü her zaman burada durur. -->
                         <Menu Background="Transparent"
                               VerticalAlignment="Center"
                               Margin="0,0,6,0"
                               IsEnabled="{Binding HasReport}">
                             <MenuItem Header="Dışa Aktar"
+                                      Style="{StaticResource ExportMenu}"
+                                      AutomationProperties.Name="Dışa Aktar"
                                       ToolTip="Raporu PDF, Excel veya CSV olarak kaydeder ya da panoya kopyalar.">
                                 <MenuItem Header="PDF olarak kaydet"   Click="ExportPdf_Click"/>
                                 <MenuItem Header="Excel olarak kaydet" Click="ExportExcel_Click"/>
@@ -112,6 +128,34 @@
                             IsEnabled="{Binding HasSelectedTemplate}"
                             ToolTip="Seçili şablonu siler. Şablon tüm kullanıcılar tarafından kullanılır."/>
                 </WrapPanel>
+
+                <!-- Satır 4: Raporda gösterilecek künye bilgileri.
+                     Seçim hem ÖNİZLEMEYE hem PDF/Excel çıktısına aynı şekilde
+                     uygulanır; şablon kaydedilirse onunla birlikte saklanır
+                     (ayrı bir tercih sistemi kurulmadı). -->
+                <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemHeight="26" Margin="0,6,0,0">
+                    <Label Content="Raporda Gösterilecek Bilgiler:" VerticalAlignment="Center"/>
+
+                    <CheckBox Content="Logo"
+                              IsChecked="{Binding ShowLogo, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Rapor başlığındaki kurum logosu."/>
+
+                    <CheckBox Content="Oluşturan"
+                              IsChecked="{Binding ShowGeneratedBy, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Raporu alan kullanıcının adı."/>
+
+                    <CheckBox Content="Rapor Tarihi"
+                              IsChecked="{Binding ShowGeneratedAt, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Raporun oluşturulduğu tarih ve saat."/>
+
+                    <CheckBox Content="Tarih / Filtre Dönemi"
+                              IsChecked="{Binding ShowPeriod, Mode=TwoWay}"
+                              VerticalAlignment="Center"
+                              ToolTip="Filtrede seçtiğiniz tarih aralığı."/>
+                </WrapPanel>
             </Grid>
         </GroupBox>
 
@@ -122,18 +166,10 @@
                    Style="{StaticResource ErrorStrip}"/>
 
         <!-- Scroll ile içerik -->
-        <!-- İçerik + CANLI ÖNİZLEME.
-             Önizleme ayrı bir pencere yerine sağ panelde durur: kullanıcı filtreyi
-             düzeltmek için pencere kapatmak zorunda kalmaz, rapor her yenilendiğinde
-             önizleme de tazelenir. Panel gizlenebilir; dar ekranda yer açmak için. -->
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition x:Name="PreviewColumn" Width="480"/>
-            </Grid.ColumnDefinitions>
-
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+        <!-- Rapor içeriği tüm genişliği kullanır. Önizleme ayrı pencerede açılır;
+             sağ panelde canlı önizleme denendi ve çalışma alanını daralttığı için
+             geri alındı (1.0.1.4 manuel test bulgusu). -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
 
                 <!-- Para Birimi Özet Kartları -->
@@ -345,36 +381,7 @@
                 </GroupBox>
 
             </StackPanel>
-            </ScrollViewer>
-
-            <GridSplitter Grid.Column="1"
-                          Width="5"
-                          HorizontalAlignment="Stretch"
-                          VerticalAlignment="Stretch"
-                          Background="Transparent"
-                          AutomationProperties.Name="Önizleme panelini yeniden boyutlandır"/>
-
-            <DockPanel Grid.Column="2" x:Name="PreviewPanel" Margin="6,0,0,0">
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                    <TextBlock Text="Önizleme"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"/>
-                    <Button DockPanel.Dock="Right"
-                            Content="Gizle"
-                            Padding="10,2"
-                            HorizontalAlignment="Right"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="TogglePreview_Click"
-                            x:Name="TogglePreviewButton"
-                            ToolTip="Önizleme panelini gizler; tekrar açmak için aynı düğmeyi kullanın."/>
-                </DockPanel>
-
-                <Border BorderThickness="1"
-                        BorderBrush="{DynamicResource Theme.Border}">
-                    <local:ReportPreviewView x:Name="Preview"/>
-                </Border>
-            </DockPanel>
-        </Grid>
+        </ScrollViewer>
 
     </DockPanel>
 </UserControl>

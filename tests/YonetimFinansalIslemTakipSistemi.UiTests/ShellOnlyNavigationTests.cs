@@ -48,8 +48,7 @@ public class ShellOnlyNavigationTests
         ["DirectoryImportWindow"]          = "İçe aktarma sihirbazı",
         ["WhatsAppImportWindow"]           = "İçe aktarma sihirbazı",
 
-        // ReportPreviewWindow 1.0.1.4'te KALDIRILDI: rapor önizlemesi artık ayrı bir
-        // pencere değil, rapor ekranının sağ panelinde canlı duran ReportPreviewView.
+        ["ReportPreviewWindow"]            = "Önizleme",
         ["CargoNotificationPreviewWindow"] = "Önizleme",
         ["SystemLogDetailWindow"]          = "Detay görüntüleyici",
         ["MailContactPickerWindow"]        = "Seçici",

@@ -3,17 +3,42 @@ using YonetimFinansalIslemTakipSistemi.Application.Features.Reports.Queries.GetR
 namespace YonetimFinansalIslemTakipSistemi.Application.Interfaces.Services;
 
 /// <summary>
-/// Raporun kim tarafından, ne zaman ve hangi kurum adına üretildiği.
+/// ORTAK RAPOR KÜNYESİ — tüm PDF çıktılarının başlığı bu modelden üretilir.
 ///
-/// Rapor kâğıda basılıp elden ele dolaştığında "bunu kim, ne zaman aldı" sorusunun
-/// cevabı belgenin üstünde yazılı olmalı; aksi halde eski bir çıktı güncel sanılabilir.
-/// Logo BAYT olarak taşınır — Infrastructure katmanı görsel kaynak sistemine (WPF)
+/// Rapor kâğıda basılıp elden ele dolaştığında "bu ne raporu, hangi dönem, hangi
+/// filtrelerle, kim ve ne zaman aldı" sorularının cevabı belgenin üstünde yazılı
+/// olmalı; aksi halde eski bir çıktı güncel sanılabilir.
+///
+/// TEK MODEL: finans ve kargo raporları aynı alanları AYNI üreticiyle basar
+/// (bkz. ReportPdfHeader). İki ayrı formatter tutulsaydı biri güncellenip diğeri
+/// unutulurdu — nitekim kargo raporunda logo, oluşturan ve tarih hiç yoktu.
+///
+/// Logo BAYT olarak taşınır: Infrastructure katmanı görsel kaynak sistemine (WPF)
 /// bağımlı olmamalıdır.
 /// </summary>
+/// İKİ TARİH, İKİ AYRI ANLAM — karıştırılmasın diye burada açıkça yazılı:
+///   • <see cref="GeneratedAt"/> = RAPOR TARİHİ. Belgenin ÜRETİLDİĞİ an.
+///     Eskiden "Alındığı tarih" deniyordu; aynı şey için ikinci bir isim
+///     kullanmamak adına tek ad "Rapor Tarihi" olarak sabitlendi.
+///   • <see cref="Period"/> = TARİH. Kullanıcının FİLTREDE seçtiği tarih aralığı.
+///     Verinin hangi döneme ait olduğunu söyler.
+/// Üçüncü bir tarih alanı YOKTUR ve eklenmemelidir.
 public record ReportHeaderInfo(
     byte[]?  Logo,
     string?  GeneratedBy,
-    DateTime GeneratedAt);
+    DateTime GeneratedAt,
+    string?  ReportTitle = null,
+    string?  Period      = null,
+    string?  Filters     = null,
+
+    // ── Künyede neyin görüneceği ──────────────────────────────────────────
+    // Kullanıcı rapor ekranından seçer. Varsayılan: hepsi açık — mevcut
+    // çıktıların görünümü, bu seçenek eklendi diye kendiliğinden değişmez.
+    // Hem finans hem kargo AYNI bayrakları AYNI üreticide uygular.
+    bool ShowLogo        = true,
+    bool ShowGeneratedBy = true,
+    bool ShowGeneratedAt = true,
+    bool ShowPeriod      = true);
 
 /// <summary>
 /// Rapor dışa aktarma sözleşmesi. Infrastructure katmanı QuestPDF ve ClosedXML ile implemente eder.

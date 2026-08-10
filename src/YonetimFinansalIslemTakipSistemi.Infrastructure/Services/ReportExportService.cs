@@ -62,36 +62,17 @@ public class ReportExportService : IReportExportService
                 {
                     col.Spacing(12);
 
-                    // Başlık — logo solda, künye sağda.
-                    // Kâğıda basılan rapor elden ele dolaşır: hangi kurum, hangi dönem,
-                    // kim ve ne zaman aldığı belgenin üstünde yazılı olmalı.
-                    col.Item().Row(head =>
-                    {
-                        if (header?.Logo is { Length: > 0 } logo)
-                            head.ConstantItem(54).AlignMiddle().Height(40).Image(logo).FitArea();
-
-                        head.RelativeItem().PaddingLeft(header?.Logo is { Length: > 0 } ? 10 : 0).Column(t =>
+                    // ORTAK KÜNYE — kargo raporuyla aynı üreticiden (bkz. ReportPdfHeader).
+                    // Dönem ve filtreler bu rapordan türetilir; yerleşim ortaktır.
+                    col.Item().Element(c => ReportPdfHeader.Compose(
+                        c,
+                        (header ?? new ReportHeaderInfo(null, null, DateTime.Now)) with
                         {
-                            t.Item().Text(AppTitle).FontSize(10).FontColor(Colors.Grey.Darken1);
-                            t.Item().Text("Finansal Rapor").FontSize(18).Bold();
-                            t.Item().Text(dateRange).FontSize(11).FontColor(Colors.Grey.Darken1);
-                        });
-
-                        head.ConstantItem(150).AlignRight().Column(meta =>
-                        {
-                            if (!string.IsNullOrWhiteSpace(header?.GeneratedBy))
-                                meta.Item().AlignRight().Text($"Oluşturan: {header!.GeneratedBy}")
-                                    .FontSize(8).FontColor(Colors.Grey.Darken1);
-
-                            var stamp = header?.GeneratedAt ?? DateTime.Now;
-                            meta.Item().AlignRight().Text($"Alındığı tarih: {stamp:dd.MM.yyyy HH:mm}")
-                                .FontSize(8).FontColor(Colors.Grey.Darken1);
-                        });
-                    });
-
-                    if (!string.IsNullOrEmpty(filterNote))
-                        col.Item().Text(filterNote).FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
-                    col.Item().Height(1).Background(Colors.Grey.Lighten2);
+                            ReportTitle = "Finansal Rapor",
+                            Period      = dateRange,
+                            Filters     = string.IsNullOrEmpty(filterNote) ? null : filterNote
+                        },
+                        fallbackTitle: "Finansal Rapor"));
 
                     // Para birimi özet kartları
                     col.Item().Text("Para Birimi Özeti").FontSize(12).Bold();

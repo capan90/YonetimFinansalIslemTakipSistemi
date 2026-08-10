@@ -124,10 +124,17 @@
                                Foreground="{DynamicResource Theme.Nav.Foreground}"
                                Style="{StaticResource Text.Caption}"/>
 
+                    <!-- TEK MAIL GİRİŞİ.
+                         Eskiden "Mail Ayarları" ve "Mail Ayarlarım" diye iki giriş vardı.
+                         İkisi de AYNI pencereyi, AYNI alanlarla (SMTP sunucu/port/SSL/
+                         gönderici/kullanıcı/şifre) açıyordu; yalnızca başlık ve yazılan
+                         ayar anahtarı farklıydı. Kullanıcı açısından ekran ayırt edilemez
+                         olduğu için mükerrer giriş kaldırıldı (1.0.1.4 test bulgusu).
+                         Yetki davranışı değişmedi. -->
                     <Button x:Name="ToolMailSettings"
                             Content="Mail Ayarları"
                             HorizontalContentAlignment="Left"
-                            ToolTip="SMTP sunucusu ve e-posta bildirim ayarlarını yönetin."
+                            ToolTip="SMTP sunucusu ve gönderici hesabı ayarları."
                             Style="{StaticResource NavButton}"
                             Click="OpenMailSettings_Click"/>
                     <Button x:Name="ToolAppearance"
@@ -154,16 +161,13 @@
                             ToolTip="Yayın klasöründeki en güncel sürümü kontrol eder."
                             Style="{StaticResource NavButton}"
                             Click="CheckForUpdates_Click"/>
-                    <Button x:Name="ToolPersonalMail"
-                            Content="Mail Ayarlarım"
-                            HorizontalContentAlignment="Left"
-                            ToolTip="Kendi mail gönderim bilgilerinizi düzenleyin."
-                            Style="{StaticResource NavButton}"
-                            Click="OpenPersonalMailSettings_Click"/>
-                    <Button Content="Harf Duyarlılığı"
+                    <!-- Bu pencere artık harf tercihinin YANI SIRA otomatik ekran kilidi
+                         süresini de barındırıyor; adı yalnızca "Harf Duyarlılığı" kalsaydı
+                         kullanıcı kilit ayarını burada aramazdı (1.0.1.4 test bulgusu). -->
+                    <Button Content="Kullanıcı Ayarlarım"
                             Margin="0,0,0,10"
                             HorizontalContentAlignment="Left"
-                            ToolTip="Girdiğiniz metinlerin BÜYÜK/küçük harf dönüşüm tercihini belirleyin (kişisel ayar)."
+                            ToolTip="Kişisel tercihleriniz: harf duyarlılığı ve otomatik ekran kilidi süresi."
                             Style="{StaticResource NavButton}"
                             Click="OpenTextCaseSettings_Click"/>
 

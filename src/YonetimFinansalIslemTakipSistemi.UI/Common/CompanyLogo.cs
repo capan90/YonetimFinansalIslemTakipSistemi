@@ -27,9 +27,17 @@ internal static class CompanyLogo
     private static bool    _loaded;
 
     /// <summary>
-    /// Logoyu okur. Bir kez okunur ve önbelleğe alınır: rapor her yenilendiğinde
-    /// diskten okumak gereksiz olurdu. Logo bulunamazsa null döner ve başlık
-    /// logosuz basılır — rapor yine üretilir.
+    /// Logoyu okur. TEK KAYNAK: finans ve kargo raporları bu metodu çağırır,
+    /// iki ayrı logo yükleme yolu yoktur.
+    ///
+    /// Öncelik sırası:
+    ///   1) %LocalAppData%\YonetimApp\ReportLogo.png — kurumun kendi dosyası,
+    ///      uygulamayı yeniden yayınlamadan değiştirilebilir.
+    ///   2) Assets\CompanyLogo.png — depoya konan kurumsal logo (varsa).
+    ///   3) Assets\LoginIcon.png — hiçbiri yoksa uygulama logosu.
+    ///
+    /// Bir kez okunur ve önbelleğe alınır. Hiçbiri bulunamazsa null döner ve
+    /// başlık logosuz basılır — rapor yine üretilir.
     /// </summary>
     public static byte[]? Load()
     {
@@ -39,27 +47,42 @@ internal static class CompanyLogo
         try
         {
             if (File.Exists(CustomLogoPath))
-            {
-                _cached = File.ReadAllBytes(CustomLogoPath);
-                return _cached;
-            }
+                return _cached = File.ReadAllBytes(CustomLogoPath);
 
-            var resource = System.Windows.Application.GetResourceStream(
-                new Uri("pack://application:,,,/YonetimFinansalIslemTakipSistemi.UI;component/Assets/LoginIcon.png",
-                        UriKind.Absolute));
-
-            if (resource is null) return _cached = null;
-
-            using var stream = resource.Stream;
-            using var buffer = new MemoryStream();
-            stream.CopyTo(buffer);
-
-            return _cached = buffer.ToArray();
+            return _cached = ReadResource("Assets/CompanyLogo.png")
+                          ?? ReadResource("Assets/LoginIcon.png");
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Rapor logosu okunamadı");
             return _cached = null;
+        }
+    }
+
+    /// <summary>
+    /// Gömülü kaynağı okur. Kaynak yoksa null döner — CompanyLogo.png depoya
+    /// eklenmemiş olabilir ve bu bir hata değildir.
+    /// </summary>
+    private static byte[]? ReadResource(string relativePath)
+    {
+        try
+        {
+            var resource = System.Windows.Application.GetResourceStream(
+                new Uri($"pack://application:,,,/YonetimFinansalIslemTakipSistemi.UI;component/{relativePath}",
+                        UriKind.Absolute));
+
+            if (resource is null) return null;
+
+            using var stream = resource.Stream;
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+
+            return buffer.ToArray();
+        }
+        catch (IOException)
+        {
+            // Kaynak pakete dahil edilmemiş
+            return null;
         }
     }
 }

@@ -269,9 +269,109 @@
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.PrimaryPressed}"/>
                         </Trigger>
                         <!-- Devre dışı: #94A3B8 + Opacity 0.7 beyaz metinle 2.1:1 veriyordu.
-                             Opaklık kaldırıldı, zemin koyulaştırıldı → 4.6:1 (WCAG AA). -->
+                             Opaklık kaldırıldı, zemin koyulaştırıldı → 4.6:1 (WCAG AA).
+
+                             YAZI RENGİ DE DÖNER: zemin devre dışı yüzeyine geçerken
+                             OnPrimary'de kalsaydı koyu temada #0F172A / #475569 = 2,36:1
+                             okunmaz bir düğme kalırdı. OnDisabled bu yüzeyin eşidir. -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.DisabledBackground}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.OnDisabled}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+    DIŞA AKTAR — vurgu düğmesi görünümünde açılır menü.
+
+    Menü, düz metin bir menü öğesi olarak ekranda kayboluyordu. Görünüm
+    PrimaryButton ile AYNI token'lardan türer (Theme.Primary / PrimaryHover /
+    PrimaryPressed / DisabledBackground / OnPrimary) — böylece kontrastı zaten
+    kanıtlanmış bir palet kullanılır ve ham renk eklenmez.
+
+    İkonlar DynamicResource ile çözülür: bu sözlük Icons.xaml'ın KARDEŞİDİR ve
+    StaticResource kardeş sözlüğün anahtarını ayrıştırma anında göremez.
+    -->
+    <Style x:Key="ExportMenu" TargetType="MenuItem">
+        <Setter Property="Foreground"       Value="{DynamicResource Theme.OnPrimary}"/>
+        <Setter Property="FontSize"         Value="14"/>
+        <Setter Property="Height"           Value="32"/>
+        <Setter Property="Cursor"           Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AppFocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid>
+                        <Border x:Name="Bd"
+                                Background="{DynamicResource Theme.Primary}"
+                                CornerRadius="4"
+                                Padding="12,0"
+                                SnapsToDevicePixels="True">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path x:Name="Glyph"
+                                      Data="{DynamicResource Icon.Download}"
+                                      Stroke="{DynamicResource Theme.OnPrimary}"
+                                      StrokeThickness="1.6"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="16" Height="16"
+                                      Stretch="Uniform"
+                                      Margin="0,0,8,0"/>
+                                <ContentPresenter ContentSource="Header"
+                                                  VerticalAlignment="Center"
+                                                  RecognizesAccessKey="True"/>
+                                <Path x:Name="Chevron"
+                                      Data="{DynamicResource Icon.ChevronDown}"
+                                      Stroke="{DynamicResource Theme.OnPrimary}"
+                                      StrokeThickness="1.6"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="14" Height="14"
+                                      Stretch="Uniform"
+                                      Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Popup x:Name="PART_Popup"
+                               AllowsTransparency="True"
+                               Placement="Bottom"
+                               VerticalOffset="2"
+                               IsOpen="{TemplateBinding IsSubmenuOpen}"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Border Background="{DynamicResource Theme.Surface}"
+                                    BorderBrush="{DynamicResource Theme.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="2">
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </Border>
+                        </Popup>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.PrimaryHover}"/>
+                        </Trigger>
+                        <!-- Menü açıkken "basılı" görünür; kullanıcı hangi düğmenin
+                             açık olduğunu görsün. -->
+                        <Trigger Property="IsSubmenuOpen" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.PrimaryPressed}"/>
+                        </Trigger>
+                        <!-- Devre dışı: PrimaryButton ile AYNI çift — zemin devre dışı
+                             yüzeyine, yazı ve ikon çizgileri OnDisabled'a döner.
+                             İkonlar metinle aynı rengi kullanır; biri okunup diğeri
+                             kaybolmaz. Opaklık DÜŞÜRÜLMEZ. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd"      Property="Background" Value="{DynamicResource Theme.DisabledBackground}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.OnDisabled}"/>
+                            <Setter TargetName="Glyph"   Property="Stroke"     Value="{DynamicResource Theme.OnDisabled}"/>
+                            <Setter TargetName="Chevron" Property="Stroke"     Value="{DynamicResource Theme.OnDisabled}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -307,10 +407,11 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.SecondaryPressed}"/>
                         </Trigger>
-                        <!-- Devre dışı: #94A3B8 + Opacity 0.7 beyaz metinle 2.1:1 veriyordu.
-                             Opaklık kaldırıldı, zemin koyulaştırıldı → 4.6:1 (WCAG AA). -->
+                        <!-- Devre dışı: zemin ve yazı BİRLİKTE devre dışı çiftine döner
+                             (bkz. PrimaryButton). -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.DisabledBackground}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.OnDisabled}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -346,10 +447,11 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.DangerPressed}"/>
                         </Trigger>
-                        <!-- Devre dışı: #94A3B8 + Opacity 0.7 beyaz metinle 2.1:1 veriyordu.
-                             Opaklık kaldırıldı, zemin koyulaştırıldı → 4.6:1 (WCAG AA). -->
+                        <!-- Devre dışı: zemin ve yazı BİRLİKTE devre dışı çiftine döner
+                             (bkz. PrimaryButton). -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Theme.DisabledBackground}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.OnDisabled}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

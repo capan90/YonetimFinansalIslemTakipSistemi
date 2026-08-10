@@ -43,13 +43,17 @@ if (-not (Test-Path $apprefPath)) {
           "Once uygulamayi kurup en az bir kez calistirin (Baslat Menusu kisayolu o zaman olusur)."
 }
 
-# 2) Uygulama ikonunu bul (kurulu surumun exe'sinden). Bulunamazsa .appref-ms ikonu kullanilir.
-$iconPath = $null
-$appsRoot = Join-Path $env:LOCALAPPDATA "Apps\2.0"
-if (Test-Path $appsRoot) {
-    $exe = Get-ChildItem $appsRoot -Recurse -Filter "YonetimFinansalIslemTakipSistemi.UI.exe" -ErrorAction SilentlyContinue |
-           Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if ($exe) { $iconPath = $exe.FullName }
+# 2) Uygulama ikonu SABIT yoldan alinir.
+#
+#    DIKKAT - eski hata: ikon kurulu surumun exe'sinden (%LocalAppData%\Apps\2.0\<hash>\...)
+#    aliniyordu. O klasor her guncellemede degisir; bir sonraki guncellemede yol yok olur ve
+#    kisayol ikonu bosa duser -- kullanicida "her guncellemede yeni/bozuk ikon" belirtisi.
+#    Uygulama acilista gomulu ikonu asagidaki sabit yola yazar (bkz. Common\TaskbarIdentity.cs).
+$iconPath = Join-Path $env:LOCALAPPDATA "YonetimApp\AppIcon.ico"
+if (-not (Test-Path $iconPath)) {
+    Write-Host "[UYARI] Sabit ikon bulunamadi: $iconPath" -ForegroundColor Yellow
+    Write-Host "        Uygulamayi bir kez acip bu script'i tekrar calistirin (ikon acilista yazilir)." -ForegroundColor Yellow
+    $iconPath = $null
 }
 
 # 3) Masaustunde .lnk olustur; hedef = .appref-ms (kimlik-tabanli, surumden bagimsiz).

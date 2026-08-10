@@ -70,6 +70,10 @@ public partial class ShellWindow : Window
         ApplyToolVisibility(userContext);
         OpenDefaultScreen();
 
+        // Görev çubuğu kimliği: pin, sürümlü exe yoluna değil ClickOnce başlatıcısına bağlanmalı.
+        // Kabuk kullanıcının uygulamayı sabitlerken gördüğü pencere olduğu için asıl damga burada.
+        Common.TaskbarIdentity.Apply(this);
+
         // Pencere X ile kapatılırsa da açık ekranlara söz hakkı verilir;
         // kaydedilmemiş değişiklik sessizce kaybolmasın.
         Closing += OnClosing;

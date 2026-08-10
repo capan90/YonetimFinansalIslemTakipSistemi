@@ -13,12 +13,9 @@
              Seviye ayrımı yalnızca RENGE bağlı değildir — rozet metni
              (LevelDisplay: Bilgi/Uyarı/Hata/Kritik) her zaman yazılıdır.
              Renk körlüğünde de seviye okunabilir kalır. -->
-        <Style x:Key="LogLevelBadge" TargetType="Border">
-            <Setter Property="CornerRadius"        Value="3"/>
-            <Setter Property="Padding"             Value="6,1"/>
-            <Setter Property="BorderThickness"     Value="1"/>
+        <!-- Biçim ortak Badge tabanından (Faz G4); burada yalnızca ANLAM -->
+        <Style x:Key="LogLevelBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
             <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment"   Value="Center"/>
             <!-- Varsayılan: bilinmeyen seviye → nötr yüzey -->
             <Setter Property="Background"  Value="{DynamicResource Theme.SurfaceAlt}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
@@ -43,7 +40,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="LogLevelBadgeText" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+        <Style x:Key="LogLevelBadgeText" TargetType="TextBlock" BasedOn="{StaticResource BadgeText}">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
             <Style.Triggers>
@@ -161,12 +158,22 @@
                 Padding="0,6,0,0" Margin="0,6,0,0">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Button Content="◀ Önceki" Command="{Binding PrevCommand}"
+                    <Button Command="{Binding PrevCommand}"
                             Margin="0,0,6,0" Padding="10,3"
-                            IsEnabled="{Binding CanGoPrev}"/>
-                    <Button Content="Sonraki ▶" Command="{Binding NextCommand}"
+                            IsEnabled="{Binding CanGoPrev}">
+                        <StackPanel Style="{StaticResource IconTextPanel}">
+                            <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.ChevronLeft}" Margin="0,0,4,0"/>
+                            <TextBlock Text="Önceki"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding NextCommand}"
                             Padding="10,3"
-                            IsEnabled="{Binding CanGoNext}"/>
+                            IsEnabled="{Binding CanGoNext}">
+                        <StackPanel Style="{StaticResource IconTextPanel}">
+                            <TextBlock Text="Sonraki"/>
+                            <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.ChevronRight}" Margin="4,0,0,0"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
                 <TextBlock Text="{Binding PageInfo}"
                            VerticalAlignment="Center" Foreground="{DynamicResource Theme.LabelText}"/>
@@ -174,7 +181,10 @@
         </Border>
 
         <!-- DataGrid -->
-        <DataGrid x:Name="MainGrid"
+        <Grid>
+        <DataGrid
+                  SelectionMode="Single"
+                  CanUserAddRows="False" x:Name="MainGrid"
                   ItemsSource="{Binding Items}"
                   SelectedItem="{Binding Selected, Mode=TwoWay}"
                   AutoGenerateColumns="False"
@@ -212,6 +222,20 @@
                 </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
+        <!-- Bos durum (Faz G5): liste bosken kullanici bos bir kutuya
+             bakmasin. Ortak EmptyStateText stili; ayri bir altyapi yok. -->
+        <TextBlock Text="Gösterilecek log kaydı bulunamadı">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Items.Count, ElementName=MainGrid}" Value="0">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        </Grid>
 
     </DockPanel>
 </UserControl>

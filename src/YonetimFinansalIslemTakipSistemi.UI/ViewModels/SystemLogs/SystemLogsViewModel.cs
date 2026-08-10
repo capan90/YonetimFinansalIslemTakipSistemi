@@ -11,14 +11,29 @@ namespace YonetimFinansalIslemTakipSistemi.UI.ViewModels.SystemLogs;
 
 public class SystemLogsViewModel : INotifyPropertyChanged
 {
+    /// <summary>
+    /// "Filtre uygulanmadı" seçenekleri (Faz G7).
+    ///
+    /// Eskiden hepsi "(Tümü)" idi ve üç açılır listede de aynı görünüyordu:
+    /// kullanıcı NEYİN tümü olduğunu ancak yanındaki etiketten çıkarabiliyordu.
+    /// Artık seçeneğin kendisi söylüyor.
+    ///
+    /// Bu dizeler aynı zamanda NÖBETÇİ DEĞERDİR — filtre mantığı bunlarla
+    /// karşılaştırır. Bu yüzden metin sabit olarak tutulur; ekranda görünen
+    /// metinle karşılaştırılan metin ayrışamaz.
+    /// </summary>
+    public const string AllLevels     = "Tüm seviyeler";
+    public const string AllCategories = "Tüm kategoriler";
+    public const string AllStatuses   = "Açık ve çözülmüş";
+
     private readonly ISystemLogService _logService;
     private readonly IUserContext      _userContext;
 
     private DateTime? _dateFrom;
     private DateTime? _dateTo;
-    private string    _selectedLevel    = "(Tümü)";
-    private string    _selectedCategory = "(Tümü)";
-    private string    _selectedStatus   = "(Tümü)";
+    private string    _selectedLevel    = AllLevels;
+    private string    _selectedCategory = AllCategories;
+    private string    _selectedStatus   = AllStatuses;
     private string    _searchText       = string.Empty;
     private int       _currentPage      = 1;
     private int       _totalPages       = 1;
@@ -102,7 +117,12 @@ public class SystemLogsViewModel : INotifyPropertyChanged
     public int  TotalCount { get => _totalCount; private set { _totalCount = value; OnPropertyChanged(); } }
     public bool CanGoPrev  => _currentPage > 1;
     public bool CanGoNext  => _currentPage < _totalPages;
-    public string PageInfo => $"Sayfa {_currentPage} / {_totalPages}  ({_totalCount} kayıt)";
+    /// <summary>
+    /// Sayfa bilgisi. Sayı FİLTREYE UYAN toplam kayıttır — veritabanındaki
+    /// tüm loglar değil (Faz G3: "kaç kayıt" ifadesi neyi saydığını
+    /// söylemeli).
+    /// </summary>
+    public string PageInfo => $"Sayfa {_currentPage} / {_totalPages}  ·  filtreye uyan {_totalCount} kayıt";
 
     public bool IsLoading
     {
@@ -112,13 +132,13 @@ public class SystemLogsViewModel : INotifyPropertyChanged
 
     // ── Filtre seçenekleri ────────────────────────────────────────────────
     public IReadOnlyList<string> LevelOptions { get; } =
-        ["(Tümü)", "Bilgi", "Uyarı", "Hata", "Kritik"];
+        [AllLevels, "Bilgi", "Uyarı", "Hata", "Kritik"];
 
     public IReadOnlyList<string> CategoryOptions { get; } =
-        ["(Tümü)", "Startup", "Database", "Mail", "Cargo", "Finance", "UI", "Auth", "Report", "Unknown"];
+        [AllCategories, "Startup", "Database", "Mail", "Cargo", "Finance", "UI", "Auth", "Report", "Unknown"];
 
     public IReadOnlyList<string> StatusOptions { get; } =
-        ["(Tümü)", "Açık", "Çözüldü"];
+        [AllStatuses, "Açık", "Çözüldü"];
 
     // ── Komutlar ─────────────────────────────────────────────────────────
     public ICommand SearchCommand { get; }
@@ -191,7 +211,7 @@ public class SystemLogsViewModel : INotifyPropertyChanged
         DateFrom   = DateFrom,
         DateTo     = DateTo,
         Level      = ParseLevel(SelectedLevel),
-        Category   = SelectedCategory == "(Tümü)" ? null : SelectedCategory,
+        Category   = SelectedCategory == AllCategories ? null : SelectedCategory,
         IsResolved = SelectedStatus switch { "Açık" => false, "Çözüldü" => true, _ => null },
         SearchText = string.IsNullOrWhiteSpace(SearchText) ? null : SearchText,
         Page       = CurrentPage,
@@ -202,9 +222,9 @@ public class SystemLogsViewModel : INotifyPropertyChanged
     {
         DateFrom         = null;
         DateTo           = null;
-        SelectedLevel    = "(Tümü)";
-        SelectedCategory = "(Tümü)";
-        SelectedStatus   = "(Tümü)";
+        SelectedLevel    = AllLevels;
+        SelectedCategory = AllCategories;
+        SelectedStatus   = AllStatuses;
         SearchText       = string.Empty;
     }
 

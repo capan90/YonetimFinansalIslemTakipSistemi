@@ -105,6 +105,14 @@
         </StackPanel>
 
         <!-- Liste + boş durum mesajı -->
+        <!-- Liste ozet seridi (Faz G3): FILTRE UYGULANDIKTAN SONRA gorunen
+             satir sayisi. Veritabanindaki toplam kayit sayisi DEGILDIR. -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource ListSummaryStrip}">
+            <TextBlock Style="{StaticResource ListSummaryText}"
+                       Text="{Binding Items.Count, StringFormat='Gösterilen: {0} kargo kaydı'}"
+                       ToolTip="Filtre uygulandıktan sonra listede görünen kargo kaydı sayısı."/>
+        </Border>
+
         <Grid>
         <DataGrid x:Name="MainGrid"
                   ItemsSource="{Binding Items}"
@@ -129,11 +137,11 @@
                 <DataGridTemplateColumn Header="Öncelik" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Border CornerRadius="3" Padding="6,1" HorizontalAlignment="Left">
+                            <Border HorizontalAlignment="Left">
                                 <Border.Style>
-                                    <Style TargetType="Border">
-                                        <!-- Normal: dolgu yok -->
-                                        <Setter Property="Background" Value="Transparent"/>
+                                    <!-- Biçim ortak tabandan (Faz G4); burada
+                                         yalnızca ANLAM: hangi öncelik hangi dolguyu alır -->
+                                    <Style TargetType="Border" BasedOn="{StaticResource Badge}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding PriorityDisplay}" Value="Orta">
                                                 <Setter Property="Background" Value="{DynamicResource Theme.Info.BackgroundStrong}"/>
@@ -164,10 +172,11 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
+                                    <!-- METİN HER ZAMAN GÖRÜNÜR: anlam yalnız renkle
+                                         taşınmaz (renk körlüğü, gri baskı) -->
                                     <TextBlock Text="{Binding PriorityDisplay}">
                                         <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
-                                                <Setter Property="Foreground" Value="{DynamicResource Theme.LabelText}"/>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource BadgeText}">
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding PriorityDisplay}" Value="Orta">
                                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Info.Text}"/>

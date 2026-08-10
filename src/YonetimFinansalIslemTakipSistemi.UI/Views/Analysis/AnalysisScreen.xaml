@@ -46,24 +46,11 @@
             </DockPanel>
         </GroupBox>
 
-        <!-- Hata satırı -->
+        <!-- Hata şeridi — ortak stil (Faz G5). Kullanıcıyı bloklamaz;
+             tekrar deneme yolu mevcut yenileme mekanizmasıdır (F5 / ⟳). -->
         <TextBlock DockPanel.Dock="Top"
                    Text="{Binding ErrorMessage}"
-                   Foreground="{DynamicResource Theme.Danger}"
-                   Margin="0,0,0,8"
-                   TextWrapping="Wrap">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ErrorMessage}" Value="">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
+                   Style="{StaticResource ErrorStrip}">
         </TextBlock>
 
         <!-- İçerik -->

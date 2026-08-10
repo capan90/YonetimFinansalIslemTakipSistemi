@@ -36,8 +36,8 @@ public class AnalysisViewModel : INotifyPropertyChanged
         set { _endDate = value; OnPropertyChanged(); }
     }
 
-    public IReadOnlyList<string> CurrencyTypeOptions  { get; } = ["Tümü", "TRY", "USD", "EUR"];
-    public IReadOnlyList<string> TransactionTypeOptions { get; } = ["Tümü", "Giriş", "Çıkış"];
+    public IReadOnlyList<string> CurrencyTypeOptions  { get; } = ["Tüm para birimleri", "TRY", "USD", "EUR"];
+    public IReadOnlyList<string> TransactionTypeOptions { get; } = ["Tüm türler", "Giriş", "Çıkış"];
 
     private string? _selectedCurrencyType;
     public string? SelectedCurrencyType

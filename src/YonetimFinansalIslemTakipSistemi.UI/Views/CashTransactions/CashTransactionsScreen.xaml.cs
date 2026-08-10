@@ -221,7 +221,9 @@ public partial class CashTransactionsScreen : UserControl, IShellNavigationAware
         if (sender is not Button { Tag: string currency }) return;
 
         _listVm.SelectedCurrencyType =
-            _listVm.SelectedCurrencyType == currency ? "Tümü" : currency;
+            _listVm.SelectedCurrencyType == currency
+                ? CashTransactionListViewModel.AllCurrencies   // sabit: metin ile karşılaştırma ayrışmasın
+                : currency;
 
         await ReloadAsync();
     }
@@ -244,7 +246,7 @@ public partial class CashTransactionsScreen : UserControl, IShellNavigationAware
 
     // ── Bakiye Kolonu Görünürlüğü ────────────────────────────────────────────
     // Efektif görünürlük = currencyFilterAllows AND userPref
-    // Bu yaklaşım: currency filter "Tümü" iken kullanıcı TL Bakiye'yi gizleyebilir.
+    // Bu yaklaşım: currency filter tüm para birimlerindeyken kullanıcı TL Bakiye'yi gizleyebilir.
     // Filter değişince kullanıcı tercihi kaybolmaz.
 
     private void ApplyBalanceColumnVisibility()

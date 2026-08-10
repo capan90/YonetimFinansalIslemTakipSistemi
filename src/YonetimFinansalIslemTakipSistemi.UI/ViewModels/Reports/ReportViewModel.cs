@@ -68,10 +68,10 @@ public class ReportViewModel : INotifyPropertyChanged
     // ── Filtreler ──────────────────────────────────────────────────────────────
 
     public IReadOnlyList<string> TransactionTypeOptions { get; } =
-        new[] { "Tümü", "Giriş", "Çıkış" };
+        new[] { "Tüm türler", "Giriş", "Çıkış" };
 
     public IReadOnlyList<string> CurrencyTypeOptions { get; } =
-        new[] { "Tümü", "TRY", "USD", "EUR" };
+        new[] { "Tüm para birimleri", "TRY", "USD", "EUR" };
 
     public string? SelectedTransactionType
     {

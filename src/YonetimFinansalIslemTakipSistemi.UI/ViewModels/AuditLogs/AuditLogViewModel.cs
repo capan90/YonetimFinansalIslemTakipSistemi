@@ -59,7 +59,7 @@ public class AuditLogViewModel : INotifyPropertyChanged
         ClearCommand  = new RelayCommand(async () => await ClearFiltersAsync());
 
         // İşlem tipi seçenekleri — constructor'da hazır, async beklemeye gerek yok
-        Actions.Add(new AuditActionOption(null,                            "Tümü"));
+        Actions.Add(new AuditActionOption(null,                            "Tüm işlemler"));
         Actions.Add(new AuditActionOption(AuditAction.TransactionCreated,  "İşlem Oluşturuldu"));
         Actions.Add(new AuditActionOption(AuditAction.TransactionUpdated,  "İşlem Güncellendi"));
         Actions.Add(new AuditActionOption(AuditAction.TransactionDeleted,  "İşlem Silindi"));

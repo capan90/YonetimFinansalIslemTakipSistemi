@@ -91,16 +91,24 @@ public class ShellAccessibilityTests
     });
 
     /// <summary>
-    /// Simge düğmeleri adlandırılmalı: "✕" tek başına ne olduğunu söylemez.
+    /// Simge düğmeleri adlandırılmalı: kapatma ikonu tek başına ne olduğunu
+    /// söylemez — ekran okuyucu için ad ve fare için ipucu şart.
+    ///
+    /// Faz G1'de "✕" karakteri vektör ikona (Icon.Close) döndü; adlandırma
+    /// sözleşmesi ikondan bağımsız olarak sürmeli.
     /// </summary>
     [Fact]
     public void Sekme_kapatma_dugmesi_adlandirilmis()
     {
-        var button = Regex.Match(ShellMarkup, @"<Button Content=""✕""[\s\S]*?Click=""CloseTabButton_Click""").Value;
+        var button = Regex.Match(ShellMarkup,
+            @"<Button[^>]*Click=""CloseTabButton_Click""[\s\S]*?</Button>").Value;
 
         Assert.NotEmpty(button);
         Assert.Contains(@"AutomationProperties.Name=""Sekmeyi kapat""", button, StringComparison.Ordinal);
         Assert.Contains("ToolTip=", button, StringComparison.Ordinal);
+
+        // İkon metin değil geometri olmalı
+        Assert.Contains("Icon.Close", button, StringComparison.Ordinal);
     }
 
     /// <summary>

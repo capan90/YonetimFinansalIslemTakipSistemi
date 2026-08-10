@@ -134,6 +134,14 @@
         <Setter Property="HorizontalAlignment"         Value="Right"/>
         <Setter Property="Padding"                     Value="0,0,4,0"/>
         <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+
+        <!-- KIRPILAN TUTAR, kırpılan kelimeden TEHLİKELİDİR (Faz G2):
+             "1.234.567,89" dar kolonda sessizce "1.234.5" gibi görünür ve
+             kullanıcı bunu gerçek değer sanar. WPF varsayılanı üç nokta bile
+             koymaz — kırpıldığına dair hiçbir işaret olmaz.
+             Üç nokta + tam değeri veren ipucu ikisini de çözer. -->
+        <Setter Property="TextTrimming"                     Value="CharacterEllipsis"/>
+        <Setter Property="common:TextTrimmingToolTip.Enabled" Value="True"/>
     </Style>
 
     <!-- ── Boş liste (empty state) metni ─────────────────────────────────────
@@ -184,6 +192,33 @@
                     <Rectangle Margin="-2"
                                StrokeThickness="2"
                                Stroke="{DynamicResource Theme.PrimaryHover}"
+                               RadiusX="4" RadiusY="4"
+                               SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── Odak halkası: KOYU YÜZEY türevi (Faz G8) ──────────────────────────
+         AYNI MEKANİZMA, farklı çizgi rengi — ikinci bir odak sistemi değil.
+
+         Neden gerekli: navigasyon rayı her iki temada da koyu lacivert bir
+         yüzeydir. Ölçüldü — AppFocusVisual'ın çizgisi (Theme.PrimaryHover)
+         açık temada ray zemininde 1,77:1 veriyor; halka pratikte görünmüyor
+         ve klavye kullanıcısı nerede olduğunu göremiyor.
+
+         Bu, D7.1'de bulunan hata sınıfının aynısı: temayla DÖNMEYEN bir
+         yüzeyde, temayla DÖNEN bir token kullanmak.
+
+         Theme.Nav.ActiveBackground iki temada da aynı (#5391D6) ve ray
+         zemininde 3,5:1 üzerinde — arayüz bileşeni eşiğini geçer. -->
+    <Style x:Key="NavFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2"
+                               StrokeThickness="2"
+                               Stroke="{DynamicResource Theme.Nav.ActiveBackground}"
                                RadiusX="4" RadiusY="4"
                                SnapsToDevicePixels="True"/>
                 </ControlTemplate>
@@ -465,6 +500,100 @@
                 <Setter Property="Background"  Value="{DynamicResource Theme.DataGridSelectedRow}"/>
                 <Setter Property="BorderBrush" Value="Transparent"/>
                 <Setter Property="Foreground"  Value="{DynamicResource Theme.DataGridSelectedText}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ROZET  (Faz G4)
+
+         Listelerde durum/öncelik/seviye göstermek için kullanılan küçük
+         etiket. İki yerde ayrı ayrı yazılmıştı (kargo öncelik kolonu, sistem
+         log seviyesi); ölçüler birbirinden kayabiliyordu ve üçüncü bir rozet
+         dördüncü bir uygulama demek olurdu.
+
+         BURADA YALNIZCA BİÇİM VAR — köşe, iç boşluk, hizalama. ANLAM
+         türeyen kullanımda kalır: hangi durumun hangi rengi aldığı o ekranın
+         bilgisidir, tema sözlüğünün değil.
+
+         KURAL: ANLAM YALNIZ RENKLE TAŞINMAZ. Rozet her zaman METİN gösterir
+         (Bilgi/Uyarı/Hata/Kritik, Normal/Orta/Acil/Çok Acil). Renk ikinci
+         sinyaldir; renk körlüğünde ve gri baskıda etiket okunabilir kalır.
+         Bunu BadgeTests sabitler.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="Badge" TargetType="{x:Type Border}">
+        <Setter Property="CornerRadius"        Value="3"/>
+        <Setter Property="Padding"             Value="6,1"/>
+        <Setter Property="BorderThickness"     Value="1"/>
+        <Setter Property="VerticalAlignment"   Value="Center"/>
+        <!-- Nötr varsayılan: bilinmeyen/sıradan durum dolgu almaz.
+             Dolgusuz rozetin metni SATIR zemininin üstünde durur; o çift de
+             ölçülür (bkz. ThemeContrastTests, LabelText / DataGrid*). -->
+        <Setter Property="Background"          Value="Transparent"/>
+        <Setter Property="BorderBrush"         Value="Transparent"/>
+    </Style>
+
+    <Style x:Key="BadgeText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Caption}">
+        <Setter Property="Foreground"   Value="{DynamicResource Theme.LabelText}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         LİSTE ÖZET ŞERİDİ  (Faz G3)
+
+         Listenin altında duran "kaç kayıt görüyorum" şeridi. Nakit İşlemler
+         ekranında zaten vardı; diğer listelerde yoktu ve kullanıcı ekrandaki
+         satır sayısını ancak sayarak öğrenebiliyordu.
+
+         SAYININ NEYİ TEMSİL ETTİĞİ AÇIK YAZILIR. Şerit FİLTRE UYGULANDIKTAN
+         SONRA görünen satırları sayar — veritabanındaki toplam kayıt sayısını
+         değil. Bu ayrım yazılmazsa kullanıcı filtreli bir listedeki "37"yi
+         "sistemde 37 kayıt var" diye okur.
+
+         BURADA FİNANSAL TOPLAM YOK. Nakit ekranındaki şerit borç/alacak
+         toplamı da gösterir ama o, üstteki BAKİYE KARTLARINDAN farklı bir
+         şeydir (kartlar filtreden bağımsız, kümülatif). Yeni bir toplam
+         kavramı üretilmedi; diğer listelerde yalnızca SAYI var.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="ListSummaryStrip" TargetType="{x:Type Border}">
+        <Setter Property="Background"      Value="{DynamicResource Theme.DataGridHeader}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Border}"/>
+        <Setter Property="BorderThickness" Value="1,0,1,1"/>
+        <Setter Property="Padding"         Value="10,6"/>
+    </Style>
+
+    <Style x:Key="ListSummaryText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Caption}">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.LabelText}"/>
+    </Style>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         HATA ŞERİDİ  (Faz G5)
+
+         Yükleme başarısız olduğunda ekranın içinde duran satır. İki ekranda
+         (Analiz, Rapor) ayrı ayrı yazılmıştı; biçim ve gizlenme kuralı
+         kopyalanıyordu.
+
+         KULLANICIYI BLOKLAMAZ: modal değil, ekranın bir parçası. Kullanıcı
+         filtresini değiştirip yeniden deneyebilir, başka sekmeye geçebilir.
+
+         TEKRAR DENEME YOLU MEVCUT MEKANİZMADIR: F5 / şeritteki yenile
+         düğmesi (AppCommands.RefreshList). Ayrı bir "Tekrar Dene" düğmesi
+         eklenmedi — ikinci bir yenileme yolu, hangisinin ne yaptığı sorusunu
+         doğururdu.
+
+         Mesaj boş ya da null iken şerit görünmez.
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="ErrorStrip" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="Foreground"   Value="{DynamicResource Theme.Danger}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin"       Value="0,0,0,8"/>
+        <Setter Property="ToolTip"      Value="Yeniden denemek için F5 veya sekme şeridindeki yenile düğmesini kullanın."/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="Text" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed"/>
             </Trigger>
         </Style.Triggers>
     </Style>

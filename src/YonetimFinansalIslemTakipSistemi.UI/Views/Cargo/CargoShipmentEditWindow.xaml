@@ -193,8 +193,9 @@
                 </Grid.RowDefinitions>
 
                 <!-- Firma adı -->
-                <TextBlock Grid.Row="0" Grid.Column="0"
-                           Text="🏢" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,4,3"/>
+                <Path Grid.Row="0" Grid.Column="0"
+                      Style="{StaticResource IconPath.Standalone}" Data="{StaticResource Icon.Building}"
+                      Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,4,3"/>
                 <TextBlock Grid.Row="0" Grid.Column="1"
                            Text="Firma:" Style="{StaticResource Text.Caption}" FontWeight="SemiBold" Margin="0,0,4,3"/>
                 <TextBlock Grid.Row="0" Grid.Column="2"
@@ -219,20 +220,21 @@
                 </TextBlock>
 
                 <!-- Adres -->
-                <TextBlock Grid.Row="2" Grid.Column="0"
-                           Text="📍" VerticalAlignment="Top" Margin="0,0,4,3">
-                    <TextBlock.Style>
-                        <!-- Ölçek stili BasedOn ile: tetikleyicili inline Style ile
-                             Style="..." özniteliği aynı anda kullanılamaz -->
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Path Grid.Row="2" Grid.Column="0"
+                      Data="{StaticResource Icon.Location}"
+                      Width="14" Height="14" VerticalAlignment="Top" Margin="0,0,4,3">
+                    <Path.Style>
+                        <!-- Tetikleyicili inline Style ile Style="..." özniteliği
+                             aynı anda kullanılamaz; ölçek BasedOn ile geliyor -->
+                        <Style TargetType="Path" BasedOn="{StaticResource IconPath.Standalone}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasDirectoryAddress}" Value="False">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </Path.Style>
+                </Path>
                 <TextBlock Grid.Row="2" Grid.Column="1"
                            Text="Adres:" Margin="0,0,4,3">
                     <TextBlock.Style>
@@ -264,20 +266,19 @@
                 </TextBlock>
 
                 <!-- Telefon -->
-                <TextBlock Grid.Row="3" Grid.Column="0"
-                           Text="📞" VerticalAlignment="Center" Margin="0,0,4,3">
-                    <TextBlock.Style>
-                        <!-- Ölçek stili BasedOn ile: tetikleyicili inline Style ile
-                             Style="..." özniteliği aynı anda kullanılamaz -->
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Path Grid.Row="3" Grid.Column="0"
+                      Data="{StaticResource Icon.Phone}"
+                      Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,4,3">
+                    <Path.Style>
+                        <Style TargetType="Path" BasedOn="{StaticResource IconPath.Standalone}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasDirectoryPhone}" Value="False">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </Path.Style>
+                </Path>
                 <TextBlock Grid.Row="3" Grid.Column="1"
                            Text="Telefon:" Margin="0,0,4,3">
                     <TextBlock.Style>
@@ -308,20 +309,19 @@
                 </TextBlock>
 
                 <!-- E-posta -->
-                <TextBlock Grid.Row="4" Grid.Column="0"
-                           Text="✉" VerticalAlignment="Center" Margin="0,0,4,0">
-                    <TextBlock.Style>
-                        <!-- Ölçek stili BasedOn ile: tetikleyicili inline Style ile
-                             Style="..." özniteliği aynı anda kullanılamaz -->
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Path Grid.Row="4" Grid.Column="0"
+                      Data="{StaticResource Icon.Mail}"
+                      Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,4,0">
+                    <Path.Style>
+                        <Style TargetType="Path" BasedOn="{StaticResource IconPath.Standalone}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasDirectoryEmail}" Value="False">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </Path.Style>
+                </Path>
                 <TextBlock Grid.Row="4" Grid.Column="1"
                            Text="E-posta:" Margin="0,0,4,0">
                     <TextBlock.Style>

@@ -19,8 +19,20 @@ public class CargoShipmentListViewModel : INotifyPropertyChanged
 
     private string _keyword             = string.Empty;
     private string _selectedSearchType  = "Genel";
-    private string _selectedStatusFilter   = "(Tümü)";
-    private string _selectedPriorityFilter = "(Tümü)";
+    /// <summary>
+    /// "Filtre uygulanmadı" seçenekleri (Faz G7). Eskiden ikisi de "(Tümü)"
+    /// idi; iki açılır liste yan yana durunca hangisinin neyi kapsadığı
+    /// belirsizdi.
+    ///
+    /// Bu dizeler aynı zamanda NÖBETÇİ DEĞERDİR — filtre mantığı bunlarla
+    /// karşılaştırır; görünen metinle karşılaştırılan metin ayrışmasın diye
+    /// sabit olarak tutulur.
+    /// </summary>
+    public const string AllStatuses   = "Tüm durumlar";
+    public const string AllPriorities = "Tüm öncelikler";
+
+    private string _selectedStatusFilter   = AllStatuses;
+    private string _selectedPriorityFilter = AllPriorities;
     private CargoShipmentDto? _selected;
     private ObservableCollection<CargoShipmentDto> _items = [];
 
@@ -69,11 +81,11 @@ public class CargoShipmentListViewModel : INotifyPropertyChanged
 
     public IReadOnlyList<string> StatusFilterOptions =>
         Direction == CargoShipmentDirection.Incoming
-            ? ["(Tümü)", "Bekleniyor", "Teslim Alındı", "Personele Teslim Edildi", "Teslim Edildi", "İptal"]
-            : ["(Tümü)", "Gönderime Hazır", "Kargoya Teslim Edildi", "Gönderildi", "Teslim Edildi", "İptal"];
+            ? [AllStatuses, "Bekleniyor", "Teslim Alındı", "Personele Teslim Edildi", "Teslim Edildi", "İptal"]
+            : [AllStatuses, "Gönderime Hazır", "Kargoya Teslim Edildi", "Gönderildi", "Teslim Edildi", "İptal"];
 
     public IReadOnlyList<string> PriorityFilterOptions { get; } =
-        ["(Tümü)", "Normal", "Orta", "Acil", "Çok Acil"];
+        [AllPriorities, "Normal", "Orta", "Acil", "Çok Acil"];
 
     public ICommand SearchCommand { get; }
 

@@ -58,14 +58,21 @@
             </WrapPanel>
         </Border>
 
-        <!-- Kayıt sayısı -->
-        <TextBlock DockPanel.Dock="Bottom"
-                   Margin="0,6,0,0"
-                   Foreground="{DynamicResource Theme.LabelText}"
-                   Text="{Binding Logs.Count, StringFormat='Toplam {0} kayıt'}"/>
+        <!-- Kayıt sayısı (Faz G3).
+             "Toplam" YANILTICIYDI: bu sayı veritabanındaki tüm denetim
+             kayıtlarını değil, FİLTRE UYGULANDIKTAN SONRA listede görüneni
+             sayıyor. Filtreli bir listedeki "37"yi kullanıcı "sistemde 37
+             kayıt var" diye okuyordu. -->
+        <Border DockPanel.Dock="Bottom" Margin="0,6,0,0"
+                Style="{StaticResource ListSummaryStrip}">
+            <TextBlock Style="{StaticResource ListSummaryText}"
+                       Text="{Binding Logs.Count, StringFormat='Gösterilen: {0} kayıt'}"
+                       ToolTip="Filtre uygulandıktan sonra listede görünen denetim kaydı sayısı."/>
+        </Border>
 
         <!-- Audit log listesi -->
-        <DataGrid ItemsSource="{Binding Logs}"
+        <Grid>
+        <DataGrid x:Name="AuditGrid" ItemsSource="{Binding Logs}"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   CanUserAddRows="False"
@@ -104,6 +111,20 @@
                                     ElementStyle="{StaticResource EllipsisCell}"/>
             </DataGrid.Columns>
         </DataGrid>
+        <!-- Bos durum (Faz G5): liste bosken kullanici bos bir kutuya
+             bakmasin. Ortak EmptyStateText stili; ayri bir altyapi yok. -->
+        <TextBlock Text="Gösterilecek denetim kaydı bulunamadı">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Items.Count, ElementName=AuditGrid}" Value="0">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        </Grid>
 
     </DockPanel>
 </UserControl>

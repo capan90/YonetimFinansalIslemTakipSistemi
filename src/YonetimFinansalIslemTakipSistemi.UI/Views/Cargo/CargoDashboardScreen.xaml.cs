@@ -307,7 +307,7 @@ public partial class CargoDashboardScreen : UserControl, IShellCloseSource, IShe
         // Yön
         DirectionCombo.ItemsSource = new[]
         {
-            new ComboItem<CargoShipmentDirection?>("Tümü",  null),
+            new ComboItem<CargoShipmentDirection?>("Gelen ve giden",  null),
             new ComboItem<CargoShipmentDirection?>("Gelen", CargoShipmentDirection.Incoming),
             new ComboItem<CargoShipmentDirection?>("Giden", CargoShipmentDirection.Outgoing),
         };
@@ -317,7 +317,7 @@ public partial class CargoDashboardScreen : UserControl, IShellCloseSource, IShe
         // Durum
         StatusCombo.ItemsSource = new[]
         {
-            new ComboItem<CargoShipmentStatus?>("Tümü",                     null),
+            new ComboItem<CargoShipmentStatus?>("Tüm durumlar",              null),
             new ComboItem<CargoShipmentStatus?>("Gönderime Hazır",          CargoShipmentStatus.Prepared),
             new ComboItem<CargoShipmentStatus?>("Kargoya Teslim Edildi",    CargoShipmentStatus.HandedToCargo),
             new ComboItem<CargoShipmentStatus?>("Bekleniyor",               CargoShipmentStatus.Waiting),
@@ -333,7 +333,7 @@ public partial class CargoDashboardScreen : UserControl, IShellCloseSource, IShe
         // Bildirim Durumu
         NotifStatusCombo.ItemsSource = new[]
         {
-            new ComboItem<CargoNotificationStatus?>("Tümü",           null),
+            new ComboItem<CargoNotificationStatus?>("Tüm bildirimler",  null),
             new ComboItem<CargoNotificationStatus?>("Bildirilmedi",   CargoNotificationStatus.NotNotified),
             new ComboItem<CargoNotificationStatus?>("WhatsApp Hazır", CargoNotificationStatus.WhatsAppPrepared),
             new ComboItem<CargoNotificationStatus?>("Mail Hazır",     CargoNotificationStatus.MailPrepared),
@@ -345,7 +345,7 @@ public partial class CargoDashboardScreen : UserControl, IShellCloseSource, IShe
         // Öncelik
         PriorityCombo.ItemsSource = new[]
         {
-            new ComboItem<CargoShipmentPriority?>("Tümü",     null),
+            new ComboItem<CargoShipmentPriority?>("Tüm öncelikler", null),
             new ComboItem<CargoShipmentPriority?>("Normal",   CargoShipmentPriority.Normal),
             new ComboItem<CargoShipmentPriority?>("Orta",     CargoShipmentPriority.Medium),
             new ComboItem<CargoShipmentPriority?>("Acil",     CargoShipmentPriority.Urgent),
@@ -360,7 +360,7 @@ public partial class CargoDashboardScreen : UserControl, IShellCloseSource, IShe
         var handler = _services.GetRequiredService<GetCargoCompanyListHandler>();
         var result  = await handler.HandleAsync(new GetCargoCompanyListQuery { IsActive = true });
 
-        var items = new List<ComboItem<Guid?>> { new("Tümü", null) };
+        var items = new List<ComboItem<Guid?>> { new("Tüm firmalar", null) };
         if (result != null)
             items.AddRange(result.Select(c => new ComboItem<Guid?>(c.Name, c.Id)));
 

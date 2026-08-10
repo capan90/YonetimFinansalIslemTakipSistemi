@@ -78,11 +78,14 @@
                             ToolTip="Yeni WhatsApp kişisi ekle"/>
                     <Button x:Name="DropDownButton"
                             DockPanel.Dock="Right"
-                            Content="▼" Width="26" Height="26" Margin="4,0,0,0"
-                            Padding="0" FontSize="12"
+                            Width="26" Height="26" Margin="4,0,0,0"
+                            Padding="0"
+                            AutomationProperties.Name="Kişi listesini aç"
                             Style="{StaticResource SecondaryButton}"
                             Click="DropDownButton_Click"
-                            ToolTip="Rehber listesini aç"/>
+                            ToolTip="Rehber listesini aç">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.ChevronDown}"/>
+                    </Button>
                     <TextBox x:Name="ContactSearchBox"
                              Height="26" VerticalContentAlignment="Center"
                              Padding="4,2" BorderThickness="1" BorderBrush="{DynamicResource Theme.InputBorder}"
@@ -134,11 +137,15 @@
                                     <TextBlock Text="{Binding Display}" Style="{StaticResource Text.Caption}"
                                                VerticalAlignment="Center"
                                                ToolTip="{Binding Phone}"/>
-                                    <Button Content="✕" FontSize="12" Margin="6,0,0,0"
+                                    <Button Margin="6,0,0,0"
                                             Padding="2,0" BorderThickness="0"
                                             Background="Transparent" Cursor="Hand"
                                             Click="RemoveChip_Click" Tag="{Binding}"
-                                            ToolTip="Seçimden çıkar"/>
+                                            AutomationProperties.Name="Seçimden çıkar"
+                                            ToolTip="Seçimden çıkar">
+                                        <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Close}"
+                                              Width="11" Height="11"/>
+                                    </Button>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
@@ -250,23 +257,38 @@
 
             <!-- WhatsApp Web butonu: link açılınca durum otomatik güncellenir -->
             <Button x:Name="WhatsAppWebButton"
-                    Content="🌐 WhatsApp Web" Width="130" Margin="0,0,8,0"
+                    Width="130" Margin="0,0,8,0"
                     Style="{StaticResource PrimaryButton}"
                     Click="WhatsAppWebButton_Click"
                     ToolTip="WhatsApp Web'i açar; başarılı olunca bildirim durumu otomatik güncellenir"
-                    Visibility="Collapsed"/>
+                    Visibility="Collapsed">
+                <StackPanel Style="{StaticResource IconTextPanel}">
+                    <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Globe}" Margin="0,0,6,0"/>
+                    <TextBlock Text="WhatsApp Web"/>
+                </StackPanel>
+            </Button>
 
             <!-- Mail Gönder butonu: SMTP gönderi başarılıysa durum otomatik güncellenir -->
             <Button x:Name="MailSendButton"
-                    Content="📧 Mail Gönder" Width="110" Margin="0,0,8,0"
+                    Width="110" Margin="0,0,8,0"
                     Style="{StaticResource PrimaryButton}"
                     Click="MailSendButton_Click"
                     ToolTip="Mail gönderir; başarılı olunca bildirim durumu otomatik güncellenir"
-                    Visibility="Collapsed"/>
+                    Visibility="Collapsed">
+                <StackPanel Style="{StaticResource IconTextPanel}">
+                    <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Mail}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Mail Gönder"/>
+                </StackPanel>
+            </Button>
 
-            <Button Content="✕ Kapat" Width="85"
+            <Button Width="85"
                     Style="{StaticResource SecondaryButton}"
-                    IsCancel="True" Click="CloseButton_Click"/>
+                    IsCancel="True" Click="CloseButton_Click">
+                <StackPanel Style="{StaticResource IconTextPanel}">
+                    <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Close}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Kapat"/>
+                </StackPanel>
+            </Button>
         </StackPanel>
 
         <!-- Başarı bildirimi — pencere kapanmadan önce kısa süre görünür (1.5 sn) -->
@@ -276,8 +298,9 @@
                 CornerRadius="0,0,0,0" Padding="10,7" Margin="0,6,0,0"
                 Visibility="Collapsed">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="✓  " Foreground="{DynamicResource Theme.Success}"
-                           Style="{StaticResource Text.Body}" FontWeight="Bold" VerticalAlignment="Center"/>
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Check}"
+                      Stroke="{DynamicResource Theme.Success}" StrokeThickness="2.2"
+                      Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
                 <TextBlock x:Name="SuccessToastText" Foreground="{DynamicResource Theme.Success}"
                            Style="{StaticResource Text.Caption}" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>

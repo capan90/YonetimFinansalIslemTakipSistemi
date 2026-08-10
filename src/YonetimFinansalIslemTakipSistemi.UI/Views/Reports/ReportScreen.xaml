@@ -71,25 +71,11 @@
             </Grid>
         </GroupBox>
 
-        <!-- Hata / bilgi satırı -->
+        <!-- Hata şeridi — ortak stil (Faz G5). Kullanıcıyı bloklamaz;
+             tekrar deneme yolu mevcut yenileme mekanizmasıdır (F5 / ⟳). -->
         <TextBlock DockPanel.Dock="Top"
                    Text="{Binding ErrorMessage}"
-                   Foreground="{DynamicResource Theme.Danger}"
-                   Margin="0,0,0,8"
-                   TextWrapping="Wrap">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ErrorMessage}" Value="">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+                   Style="{StaticResource ErrorStrip}"/>
 
         <!-- Scroll ile içerik -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -183,7 +169,7 @@
                                     ElementStyle="{StaticResource EllipsisCell}"/>
                             <DataGridTextColumn Header="TL Borç"    Binding="{Binding TryBorc,  StringFormat=N2}" Width="*">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Success}"/>
                                     </Style>
@@ -191,7 +177,7 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="TL Alacak"  Binding="{Binding TryAlacak,StringFormat=N2}" Width="*">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Danger}"/>
                                     </Style>
@@ -199,12 +185,12 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="TL Adet"    Binding="{Binding TryCount}" Width="55">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="USD Borç"   Binding="{Binding UsdBorc,  StringFormat=N2}" Width="*">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Success}"/>
                                     </Style>
@@ -212,7 +198,7 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="USD Alacak" Binding="{Binding UsdAlacak,StringFormat=N2}" Width="*">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Danger}"/>
                                     </Style>
@@ -220,12 +206,12 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="USD Adet"   Binding="{Binding UsdCount}" Width="55">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="EUR Borç"   Binding="{Binding EurBorc,  StringFormat=N2}" Width="*">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Success}"/>
                                     </Style>
@@ -233,7 +219,7 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="EUR Alacak" Binding="{Binding EurAlacak,StringFormat=N2}" Width="*">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Danger}"/>
                                     </Style>
@@ -241,7 +227,7 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="EUR Adet"   Binding="{Binding EurCount}" Width="55">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
                         </DataGrid.Columns>
@@ -278,7 +264,7 @@
                                     ElementStyle="{StaticResource EllipsisCell}"/>
                             <DataGridTextColumn Header="Borç"        Binding="{Binding Borc,   StringFormat=N2}" Width="100">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Success}"/>
                                     </Style>
@@ -286,7 +272,7 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="Alacak"      Binding="{Binding Alacak, StringFormat=N2}" Width="100">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Theme.Danger}"/>
                                     </Style>
@@ -294,7 +280,7 @@
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="Bakiye"      Binding="{Binding Balance, StringFormat=N2}" Width="100">
                                 <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>

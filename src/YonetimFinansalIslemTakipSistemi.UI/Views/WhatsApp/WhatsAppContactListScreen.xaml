@@ -48,6 +48,14 @@
         </DockPanel>
 
         <!-- Liste + boş durum mesajı -->
+        <!-- Liste ozet seridi (Faz G3): FILTRE UYGULANDIKTAN SONRA gorunen
+             satir sayisi. Veritabanindaki toplam kayit sayisi DEGILDIR. -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource ListSummaryStrip}">
+            <TextBlock Style="{StaticResource ListSummaryText}"
+                       Text="{Binding Items.Count, StringFormat='Gösterilen: {0} kişi'}"
+                       ToolTip="Filtre uygulandıktan sonra listede görünen kişi sayısı."/>
+        </Border>
+
         <Grid>
         <DataGrid x:Name="MainGrid"
                   ItemsSource="{Binding Items}"

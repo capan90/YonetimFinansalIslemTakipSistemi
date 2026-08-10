@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using YonetimFinansalIslemTakipSistemi.Application.Features.CompanyDirectory.Commands.DeleteCompanyDirectory;
+using YonetimFinansalIslemTakipSistemi.Application.Features.CompanyDirectory.Queries.GetCompanyDirectoryList;
 using YonetimFinansalIslemTakipSistemi.Application.Interfaces.Services;
 using YonetimFinansalIslemTakipSistemi.Domain.Enums;
 using YonetimFinansalIslemTakipSistemi.UI.Abstractions;
@@ -44,11 +45,24 @@ public partial class CompanyDirectoryListScreen : UserControl
         ScreenData.Bind(this, () => _vm.LoadAsync());
     }
 
+    /// <summary>
+    /// Listeyi tazeler ve KULLANICININ YERİNİ korur (Faz G9): seçili firma ve
+    /// kaydırma konumu geri kurulur.
+    ///
+    /// 2000+ satırlık rehberde bu gerçek bir kazanç: kayıt düzenlenip
+    /// kaydedildiğinde liste başa atlamıyor.
+    /// </summary>
+    private Task ReloadAsync() =>
+        ScreenData.RefreshPreservingSelectionAsync(
+            MainGrid,
+            item => (item as CompanyDirectoryDto)?.Id,
+            () => _vm.LoadAsync());
+
     private async void NewButton_Click(object sender, RoutedEventArgs e)
     {
         var form = new CompanyDirectoryEditWindow(_services) { Owner = HostWindow };
         if (form.ShowDialog() == true)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void ImportButton_Click(object sender, RoutedEventArgs e)
@@ -56,7 +70,7 @@ public partial class CompanyDirectoryListScreen : UserControl
         var wizard = new DirectoryImportWindow(_services) { Owner = HostWindow };
         wizard.ShowDialog();
         // X ile kapatılsa bile içe aktarma yapıldıysa liste yenilenir
-        if (wizard.ImportCompleted) await _vm.LoadAsync();
+        if (wizard.ImportCompleted) await ReloadAsync();
     }
 
     private async void EditButton_Click(object sender, RoutedEventArgs e)
@@ -65,7 +79,7 @@ public partial class CompanyDirectoryListScreen : UserControl
         var form = new CompanyDirectoryEditWindow(_services) { Owner = HostWindow };
         form.InitializeForEdit(_vm.Selected);
         if (form.ShowDialog() == true)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void DeleteButton_Click(object sender, RoutedEventArgs e)
@@ -88,7 +102,7 @@ public partial class CompanyDirectoryListScreen : UserControl
         if (!result.Success)
             _dialogService.ShowError(result.ErrorMessage ?? "Beklenmeyen bir hata oluştu.");
         else
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void MainGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -97,12 +111,12 @@ public partial class CompanyDirectoryListScreen : UserControl
         var form = new CompanyDirectoryEditWindow(_services) { Owner = HostWindow };
         form.InitializeForEdit(_vm.Selected);
         if (form.ShowDialog() == true)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 
     private async void SearchBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
-            await _vm.LoadAsync();
+            await ReloadAsync();
     }
 }

@@ -58,6 +58,14 @@ public class ThemeContrastTests
         new("Theme.Text",                  "Theme.DataGridHoverRow",    Contrast.AA, "DataGrid metni / hover satırı"),
         new("Theme.DataGridHeaderText",    "Theme.DataGridHeader",      Contrast.AA, "Sütun başlığı / başlık zemini"),
 
+        // Rozet metni DOLGUSUZ durumda (ör. "Normal" öncelik) satır zemininin
+        // üstünde durur — dolgulu rozet çiftleri ölçülüyordu ama bu ölçülmüyordu
+        // (Faz G4). Seçili satır dahil: seçim rengi rozetin altından geçer.
+        new("Theme.LabelText",             "Theme.DataGridRow",         Contrast.AA, "Dolgusuz rozet metni / satır zemini"),
+        new("Theme.LabelText",             "Theme.DataGridAltRow",      Contrast.AA, "Dolgusuz rozet metni / alternatif satır"),
+        new("Theme.LabelText",             "Theme.DataGridSelectedRow", Contrast.AA, "Dolgusuz rozet metni / seçili satır"),
+        new("Theme.LabelText",             "Theme.DataGridHoverRow",    Contrast.AA, "Dolgusuz rozet metni / hover satırı"),
+
         // ── Navigasyon şeridi ────────────────────────────────────────────────
         new("Theme.Nav.Foreground",       "Theme.Nav.Background",       Contrast.AA, "Navigasyon metni / şerit zemini"),
         new("Theme.Nav.Foreground",       "Theme.Nav.ItemBackground",   Contrast.AA, "Navigasyon öğesi metni / öğe zemini"),

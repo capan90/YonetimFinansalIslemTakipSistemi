@@ -128,7 +128,9 @@
 
         <!-- Kur Geçmişi -->
         <GroupBox Header="Kur Geçmişi">
-            <DataGrid ItemsSource="{Binding Rates}"
+            <Grid>
+            <DataGrid
+                      SelectionMode="Single" x:Name="RatesGrid" ItemsSource="{Binding Rates}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       CanUserAddRows="False"
@@ -148,7 +150,7 @@
                                         Binding="{Binding ForexBuying, StringFormat=N4}"
                                         Width="*">
                         <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
@@ -157,7 +159,7 @@
                                         Binding="{Binding ForexSelling, StringFormat=N4}"
                                         Width="*">
                         <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
@@ -168,6 +170,20 @@
                                     ElementStyle="{StaticResource EllipsisCell}"/>
                 </DataGrid.Columns>
             </DataGrid>
+            <!-- Bos durum (Faz G5): liste bosken kullanici bos bir kutuya
+                 bakmasin. Ortak EmptyStateText stili; ayri bir altyapi yok. -->
+            <TextBlock Text="Gösterilecek kur kaydı bulunamadı">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Items.Count, ElementName=RatesGrid}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            </Grid>
         </GroupBox>
 
     </DockPanel>

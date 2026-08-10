@@ -226,7 +226,8 @@
 
         <!-- İşlem Listesi -->
         <Grid>
-        <DataGrid x:Name="TransactionDataGrid"
+        <DataGrid
+                  SelectionMode="Single" x:Name="TransactionDataGrid"
                   ItemsSource="{Binding Transactions}"
                   SelectedItem="{Binding SelectedTransaction, Mode=TwoWay}"
                   AutoGenerateColumns="False"

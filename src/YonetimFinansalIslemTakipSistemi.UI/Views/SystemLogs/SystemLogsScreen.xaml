@@ -182,7 +182,9 @@
 
         <!-- DataGrid -->
         <Grid>
-        <DataGrid x:Name="MainGrid"
+        <DataGrid
+                  SelectionMode="Single"
+                  CanUserAddRows="False" x:Name="MainGrid"
                   ItemsSource="{Binding Items}"
                   SelectedItem="{Binding Selected, Mode=TwoWay}"
                   AutoGenerateColumns="False"

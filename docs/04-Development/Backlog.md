@@ -65,6 +65,28 @@ marka kimliğinin yalnızca giriş ekranında olması. Düşük öncelik.
 
 ---
 
+## Faz G taramasından çıkanlar (G10)
+
+Liste ekranları dokuz boyutta tarandı (çift tık, satır seçimi, ipucu, boş durum,
+yükleniyor, yenileme, filtre temizleme, klavye erişimi, kolon hizası). Düzeltilenler
+Faz G'de yapıldı; aşağıdakiler **yeni davranış** gerektirdiği için kapsam dışı bırakıldı.
+
+### Tekdüze "yükleniyor" göstergesi
+`IsLoading` 10 ViewModel'in yalnızca 3'ünde var (Kur, Sistem Logları, Analiz/Rapor).
+Tekdüze bir gösterge için kalan 7 ViewModel'e durum özelliği eklenmeli — bu, "düşük
+riskli tutarsızlık düzeltme" ölçüsünü aşıyor.
+**Not:** işlem sırasında ekran donmuyor; yalnızca görsel geri bildirim eksik.
+
+### "Filtreyi temizle" düğmesi
+Denetim Günlüğü, Sistem Logları ve Döviz Kurları'nda var; Nakit İşlemler, Kargo
+listeleri ve rehber ekranlarında yok. Eklemek her ekrana yeni bir komut demek —
+yeni özellik sayıldığı için yapılmadı.
+
+### Çift tıkla açma
+Çoğu listede çift tık düzenleme formunu açıyor. Denetim Günlüğü ve Döviz Kurları'nda
+yok. Denetim kayıtları zaten satır içinde tam görünüyor; Döviz Kurları için bir detay/
+düzenleme hedefi belirlenmeli — davranış kararı gerektiriyor.
+
 ## Faz artıkları
 
 ### Dark mode

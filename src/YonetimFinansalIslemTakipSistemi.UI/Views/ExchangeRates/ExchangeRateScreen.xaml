@@ -129,7 +129,8 @@
         <!-- Kur Geçmişi -->
         <GroupBox Header="Kur Geçmişi">
             <Grid>
-            <DataGrid x:Name="RatesGrid" ItemsSource="{Binding Rates}"
+            <DataGrid
+                      SelectionMode="Single" x:Name="RatesGrid" ItemsSource="{Binding Rates}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       CanUserAddRows="False"

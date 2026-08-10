@@ -251,6 +251,66 @@ public class ListErgonomicsTests
         Assert.Contains("ListSummary", markup, StringComparison.Ordinal);
     }
 
+    // ── Liste davranış tutarlılığı (Faz G10) ─────────────────────────────
+
+    private static string GridMarkup(params string[] path)
+    {
+        var markup = Regex.Replace(
+            File.ReadAllText(Path.Combine([UiSourceLocator.UiProjectDirectory, .. path]), Encoding.UTF8),
+            @"<!--.*?-->", string.Empty, RegexOptions.Singleline);
+
+        var m = Regex.Match(markup, @"<DataGrid\b[\s\S]*?(?:/>|>)");
+        return m.Value;
+    }
+
+    /// <summary>
+    /// Listeler TEK SEÇİM olmalı.
+    ///
+    /// WPF varsayılanı Extended'dır: kullanıcı Ctrl/Shift ile birden çok satır
+    /// seçebilir. Ama hiçbir ekranda toplu işlem yok — Sil/Düzenle tek kayıt
+    /// üzerinde çalışıyor. Çoklu seçime izin vermek "5 satır seçtim, Sil'e
+    /// bastım, biri silindi" gibi sessiz bir yanlış anlama üretir.
+    /// </summary>
+    [Theory]
+    [InlineData("Views", "CashTransactions", "CashTransactionsScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoShipmentListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CompanyDirectoryListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoCompanyListScreen.xaml")]
+    [InlineData("Views", "WhatsApp", "WhatsAppContactListScreen.xaml")]
+    [InlineData("Views", "Mail", "MailContactListScreen.xaml")]
+    [InlineData("Views", "Users", "UserManagementScreen.xaml")]
+    [InlineData("Views", "AuditLogs", "AuditLogScreen.xaml")]
+    [InlineData("Views", "SystemLogs", "SystemLogsScreen.xaml")]
+    [InlineData("Views", "ExchangeRates", "ExchangeRateScreen.xaml")]
+    public void Listeler_tek_secim(params string[] path)
+    {
+        Assert.Contains(@"SelectionMode=""Single""", GridMarkup(path), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Listeler salt okunur ve satır eklenemez olmalı — kayıt formdan açılır.
+    /// DataGrid'in kendi satır ekleme yeteneği açık kalırsa listenin sonunda
+    /// boş bir satır belirir ve kullanıcı oraya yazmayı dener.
+    /// </summary>
+    [Theory]
+    [InlineData("Views", "CashTransactions", "CashTransactionsScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoShipmentListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CompanyDirectoryListScreen.xaml")]
+    [InlineData("Views", "Cargo", "CargoCompanyListScreen.xaml")]
+    [InlineData("Views", "WhatsApp", "WhatsAppContactListScreen.xaml")]
+    [InlineData("Views", "Mail", "MailContactListScreen.xaml")]
+    [InlineData("Views", "Users", "UserManagementScreen.xaml")]
+    [InlineData("Views", "AuditLogs", "AuditLogScreen.xaml")]
+    [InlineData("Views", "SystemLogs", "SystemLogsScreen.xaml")]
+    [InlineData("Views", "ExchangeRates", "ExchangeRateScreen.xaml")]
+    public void Listeler_salt_okunur_ve_satir_eklenemez(params string[] path)
+    {
+        var grid = GridMarkup(path);
+
+        Assert.Contains(@"IsReadOnly=""True""", grid, StringComparison.Ordinal);
+        Assert.Contains(@"CanUserAddRows=""False""", grid, StringComparison.Ordinal);
+    }
+
     // ── Kolon gizleme: KULLANICININ kararı ───────────────────────────────
 
     /// <summary>

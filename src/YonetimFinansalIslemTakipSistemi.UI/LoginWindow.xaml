@@ -44,11 +44,25 @@
                        Margin="0,0,0,20"/>
 
             <!-- Kullanıcı adı alanı — icon + placeholder + input -->
+            <!-- Hatalı alan KENDİSİ işaretlenir: çerçeve kırmızıya döner ve açıklama
+                 alanın hemen altında görünür. Çerçeve rengi Style içinde tanımlanır;
+                 öznitelik olarak verilseydi tetikleyici onu geçersiz kılamazdı. -->
             <Border x:Name="UserNameBorder"
-                    BorderBrush="{DynamicResource Theme.Border}"
-                    BorderThickness="1" CornerRadius="4"
+                    CornerRadius="4"
                     Background="{DynamicResource Theme.InputBackground}"
-                    Margin="0,0,0,10">
+                    Margin="0,0,0,2">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Border}"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasUserNameError}" Value="True">
+                                <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Danger}"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="36"/>
@@ -91,12 +105,28 @@
                 </Grid>
             </Border>
 
+            <!-- Kullanıcı adı hatası — alanın hemen altında -->
+            <TextBlock Text="{Binding UserNameError}"
+                       Style="{StaticResource FieldError}"
+                       Margin="2,0,0,8"/>
+
             <!-- Şifre alanı — icon + placeholder + input -->
             <Border x:Name="PasswordBorder"
-                    BorderBrush="{DynamicResource Theme.Border}"
-                    BorderThickness="1" CornerRadius="4"
+                    CornerRadius="4"
                     Background="{DynamicResource Theme.InputBackground}"
-                    Margin="0,0,0,8">
+                    Margin="0,0,0,2">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Border}"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasPasswordError}" Value="True">
+                                <Setter Property="BorderBrush"     Value="{DynamicResource Theme.Danger}"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="36"/>
@@ -125,22 +155,16 @@
                 </Grid>
             </Border>
 
-            <!-- Hata mesajı — Sprint 12'den korunan pattern -->
-            <TextBlock Text="{Binding ErrorMessage}"
-                       Foreground="{DynamicResource Theme.Danger}"
-                       TextWrapping="Wrap"
-                       Margin="0,0,0,10">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Visibility" Value="Visible"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+            <!-- Şifre hatası — kimlik doğrulama hatası da burada görünür -->
+            <TextBlock Text="{Binding PasswordError}"
+                       Style="{StaticResource FieldError}"
+                       Margin="2,0,0,8"/>
+
+            <!-- Oturumu hatırla: YALNIZCA kullanıcı adı hatırlanır, şifre asla. -->
+            <CheckBox Content="Beni hatırla"
+                      IsChecked="{Binding RememberMe, Mode=TwoWay}"
+                      Margin="2,0,0,10"
+                      ToolTip="Bir sonraki açılışta kullanıcı adınız hazır gelir. Şifreniz kaydedilmez."/>
 
             <!-- Giriş butonu -->
             <Button Content="Giriş Yap"

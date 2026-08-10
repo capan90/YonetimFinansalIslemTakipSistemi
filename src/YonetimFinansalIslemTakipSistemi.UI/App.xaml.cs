@@ -108,6 +108,13 @@ public partial class App : System.Windows.Application
         try
         {
             await InitializeAsync();
+
+            // Kısayol ikonu onarımı: pencere damgası (RelaunchIconResource) yalnızca YENİ pin
+            // oluşturulurken okunur; daha önce sabitlenmiş .lnk ikonunu kendi içinde taşır.
+            // Uygulama yaşam döngüsüne ait bir adım olduğu için pencere kurulumunda değil burada
+            // yapılır — böylece pencere testleri kullanıcının gerçek kısayollarına dokunmaz.
+            if (DeploymentSettings.IsClickOnceDeployment)
+                Common.TaskbarShortcutIcons.RepairOnce();
         }
         catch (Exception ex)
         {
@@ -227,6 +234,17 @@ public partial class App : System.Windows.Application
 
         // Report handler
         services.AddScoped<GetReportHandler>();
+
+        // Konsolide varlık — üç bakiyenin TL karşılığı toplamı
+        services.AddScoped<Application.Features.CashTransactions.Queries.GetConsolidatedBalance.GetConsolidatedBalanceHandler>();
+
+        // TCMB kurunu günde bir kez kendiliğinden çeker (mevcut handler'ı kullanır)
+        services.AddScoped<Services.DailyExchangeRateFetcher>();
+
+        // Rapor şablonları — rapor türü + filtre kombinasyonu, tüm kullanıcılar ortak kullanır
+        services.AddScoped<Application.Features.ReportTemplates.SaveReportTemplate.SaveReportTemplateHandler>();
+        services.AddScoped<Application.Features.ReportTemplates.GetReportTemplateList.GetReportTemplateListHandler>();
+        services.AddScoped<Application.Features.ReportTemplates.DeleteReportTemplate.DeleteReportTemplateHandler>();
 
         // ExchangeRate handler'lar
         services.AddScoped<CreateOrUpdateExchangeRateHandler>();
@@ -779,6 +797,11 @@ public partial class App : System.Windows.Application
                 var userContext   = scope.ServiceProvider.GetRequiredService<IUserContext>();
                 var dialogService = scope.ServiceProvider.GetRequiredService<IDialogService>();
                 var startupMode   = ResolveStartupMode(userContext);
+
+                // Kur çekme girişten SONRA başlar (denetim kaydı kullanıcıya bağlanır) ve
+                // BEKLENMEZ: TCMB yavaşsa ya da erişilemiyorsa kabuk yine de hemen açılır.
+                _ = scope.ServiceProvider.GetRequiredService<Services.DailyExchangeRateFetcher>()
+                         .FetchIfDueAsync();
 
                 if (startupMode == "none")
                 {

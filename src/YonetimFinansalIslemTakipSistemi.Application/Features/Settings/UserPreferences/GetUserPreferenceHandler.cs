@@ -24,4 +24,15 @@ public class GetUserPreferenceHandler
         var pref = await _repository.GetByUserIdAsync(_userContext.UserId);
         return pref?.TextCase ?? TextCasePreference.Preserve;
     }
+
+    /// <summary>
+    /// Ekranın kendiliğinden kilitlenmesi için gereken işlemsiz dakika.
+    /// Kayıt yoksa 0 döner = kilit KAPALI; mevcut kullanıcıların davranışı,
+    /// bu özellik eklendi diye kendiliğinden değişmez.
+    /// </summary>
+    public async Task<int> GetLockTimeoutMinutesAsync()
+    {
+        var pref = await _repository.GetByUserIdAsync(_userContext.UserId);
+        return pref?.LockTimeoutMinutes ?? 0;
+    }
 }

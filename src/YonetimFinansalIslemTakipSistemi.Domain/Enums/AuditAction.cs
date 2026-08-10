@@ -63,5 +63,11 @@ public enum AuditAction
     // Mail rehberi (ortak) — kargo bildirim maillerinde alıcı/CC seçimi
     MailContactCreated,
     MailContactUpdated,
-    MailContactDeleted
+    MailContactDeleted,
+
+    // Rapor şablonları (ortak) — tüm kullanıcılar aynı şablonları görür, bu yüzden
+    // birinin yaptığı değişiklik herkesi etkiler ve denetlenir
+    ReportTemplateCreated,
+    ReportTemplateUpdated,
+    ReportTemplateDeleted
 }

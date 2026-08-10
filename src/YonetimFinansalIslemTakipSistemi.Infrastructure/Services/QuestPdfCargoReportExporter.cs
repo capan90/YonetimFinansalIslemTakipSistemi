@@ -19,7 +19,7 @@ public class QuestPdfCargoReportExporter : ICargoReportPdfExporter
     private const string AltRowBg = "#EEF4FA";
     private const string SubText  = "#64748B";
 
-    public byte[] Export(CargoReportDto report)
+    public byte[] Export(CargoReportDto report, ReportHeaderInfo? header = null)
     {
         return Document.Create(container =>
         {
@@ -32,26 +32,23 @@ public class QuestPdfCargoReportExporter : ICargoReportPdfExporter
                 // ── Sayfa Başlığı (her sayfada tekrar eder) ──────────────
                 page.Header().Column(col =>
                 {
-                    col.Item()
-                        .Background(HeaderBg)
-                        .Padding(8)
-                        .Row(row =>
+                    // ORTAK KÜNYE — finans raporuyla AYNI üreticiden.
+                    // Eskiden burada yalnızca "KARGO RAPORU" ve filtre özeti vardı;
+                    // logo, oluşturan kullanıcı ve oluşturma zamanı hiç basılmıyordu.
+                    // Künye finans tarafında eklenmiş ama kargoya ulaşmamıştı; artık
+                    // tek üretici olduğu için böyle bir ayrışma mümkün değil.
+                    col.Item().Element(c => ReportPdfHeader.Compose(
+                        c,
+                        (header ?? new ReportHeaderInfo(null, null, DateTime.Now)) with
                         {
-                            row.RelativeItem()
-                               .Text("KARGO RAPORU")
-                               .FontColor(Colors.White)
-                               .Bold()
-                               .FontSize(13);
+                            ReportTitle = "Kargo Raporu",
+                            Period      = ReportPdfHeader.FormatPeriod(report.DateFrom, report.DateTo),
+                            Filters     = report.FilterSummary
+                        },
+                        fallbackTitle: "Kargo Raporu"));
 
-                            row.ConstantItem(280)
-                               .AlignRight()
-                               .Text(report.FilterSummary)
-                               .FontColor(Colors.White)
-                               .FontSize(7);
-                        });
-
-                    // Özet istatistik satırı
-                    col.Item()
+                    // Özet istatistik satırı — kargoya ÖZGÜ veri, künyenin parçası değil.
+                    col.Item().PaddingTop(4)
                         .Background("#EEF4FA")
                         .Padding(5)
                         .Row(row =>

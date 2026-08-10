@@ -61,7 +61,8 @@
   <ItemGroup>
     <Resource Include="Assets\AppIcon.ico" />
     <Resource Include="Assets\LoginIcon.png" />
-    <!-- CompanyLogo.png opsiyonel: dosya eklenince otomatik resource olarak dahil edilir -->
+    <!-- Kurumsal rapor logosu OPSİYONEL: dosya depoda yoksa derleme kırılmasın
+         diye koşullu. CompanyLogo.Load() bulamazsa uygulama logosuna düşer. -->
     <Resource Include="Assets\CompanyLogo.png" Condition="Exists('Assets\CompanyLogo.png')" />
   </ItemGroup>
 

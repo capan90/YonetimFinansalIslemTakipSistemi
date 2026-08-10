@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text;
 using ClosedXML.Excel;
 using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
@@ -29,11 +31,11 @@ public class ReportExportService : IReportExportService
         _notifier = notifier;
     }
 
-    public void ExportToPdf(ReportDto report, string filePath)
+    public void ExportToPdf(ReportDto report, string filePath, ReportHeaderInfo? header = null)
     {
         try
         {
-            ExportToPdfCore(report, filePath);
+            ExportToPdfCore(report, filePath, header);
         }
         catch (Exception ex)
         {
@@ -44,7 +46,7 @@ public class ReportExportService : IReportExportService
         }
     }
 
-    private void ExportToPdfCore(ReportDto report, string filePath)
+    private void ExportToPdfCore(ReportDto report, string filePath, ReportHeaderInfo? header)
     {
         var dateRange = FormatDateRange(report);
         var filterNote = BuildFilterNote(report);
@@ -60,13 +62,17 @@ public class ReportExportService : IReportExportService
                 {
                     col.Spacing(12);
 
-                    // Başlık
-                    col.Item().Text(AppTitle).FontSize(10).FontColor(Colors.Grey.Darken1);
-                    col.Item().Text("Finansal Rapor").FontSize(18).Bold();
-                    col.Item().Text(dateRange).FontSize(11).FontColor(Colors.Grey.Darken1);
-                    if (!string.IsNullOrEmpty(filterNote))
-                        col.Item().Text(filterNote).FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
-                    col.Item().Height(1).Background(Colors.Grey.Lighten2);
+                    // ORTAK KÜNYE — kargo raporuyla aynı üreticiden (bkz. ReportPdfHeader).
+                    // Dönem ve filtreler bu rapordan türetilir; yerleşim ortaktır.
+                    col.Item().Element(c => ReportPdfHeader.Compose(
+                        c,
+                        (header ?? new ReportHeaderInfo(null, null, DateTime.Now)) with
+                        {
+                            ReportTitle = "Finansal Rapor",
+                            Period      = dateRange,
+                            Filters     = string.IsNullOrEmpty(filterNote) ? null : filterNote
+                        },
+                        fallbackTitle: "Finansal Rapor"));
 
                     // Para birimi özet kartları
                     col.Item().Text("Para Birimi Özeti").FontSize(12).Bold();
@@ -239,11 +245,11 @@ public class ReportExportService : IReportExportService
         }).GeneratePdf(filePath);
     }
 
-    public void ExportToExcel(ReportDto report, string filePath)
+    public void ExportToExcel(ReportDto report, string filePath, ReportHeaderInfo? header = null)
     {
         try
         {
-            ExportToExcelCore(report, filePath);
+            ExportToExcelCore(report, filePath, header);
         }
         catch (Exception ex)
         {
@@ -254,7 +260,7 @@ public class ReportExportService : IReportExportService
         }
     }
 
-    private void ExportToExcelCore(ReportDto report, string filePath)
+    private void ExportToExcelCore(ReportDto report, string filePath, ReportHeaderInfo? header)
     {
         using var wb = new XLWorkbook();
         var ws  = wb.Worksheets.Add("Rapor");
@@ -267,6 +273,16 @@ public class ReportExportService : IReportExportService
         row++;
         ws.Cell(row, 1).Value = "Finansal Rapor — " + FormatDateRange(report);
         ws.Cell(row, 1).Style.Font.FontColor = XLColor.Gray;
+        row++;
+
+        // Künye: PDF ile aynı bilgi — çıktı hangi biçimde paylaşılırsa paylaşılsın
+        // kimin, ne zaman aldığı belli olmalı.
+        var stamp = header?.GeneratedAt ?? DateTime.Now;
+        ws.Cell(row, 1).Value = string.IsNullOrWhiteSpace(header?.GeneratedBy)
+            ? $"Alındığı tarih: {stamp:dd.MM.yyyy HH:mm}"
+            : $"Oluşturan: {header!.GeneratedBy} — Alındığı tarih: {stamp:dd.MM.yyyy HH:mm}";
+        ws.Cell(row, 1).Style.Font.FontColor = XLColor.Gray;
+        ws.Cell(row, 1).Style.Font.FontSize  = 9;
         row++;
 
         var filterNote = BuildFilterNote(report);
@@ -447,6 +463,94 @@ public class ReportExportService : IReportExportService
                     break;
             }
         }
+    }
+
+    // ── CSV / pano ───────────────────────────────────────────────────────
+
+    public void ExportToCsv(ReportDto report, string filePath)
+    {
+        try
+        {
+            // Excel'in Türkçe yerelde CSV'yi doğru ayırması için noktalı virgül kullanılır;
+            // ondalık ayracı virgül olduğundan virgüllü CSV kolonları kaydırır.
+            // BOM'lu UTF-8: Excel aksi halde Türkçe karakterleri bozuk gösterir.
+            File.WriteAllText(filePath, BuildDelimitedText(report, ";"), new UTF8Encoding(true));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "CSV raporu oluşturulurken hata: {FilePath}", filePath);
+            _ = _notifier.NotifyAsync($"CSV raporu oluşturulamadı: {filePath}", ex,
+                new NotificationContext { Level = "Error", Screen = "Rapor Dışa Aktarma" });
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// CSV dosyası ve panoya kopyalama AYNI üreticiden gelir; iki ayrı biçimlendirme
+    /// tutulsaydı biri düzeltilip diğeri unutulurdu.
+    /// </summary>
+    public string BuildDelimitedText(ReportDto report, string delimiter)
+    {
+        var sb = new StringBuilder();
+
+        void Line(params string[] cells) => sb.AppendLine(string.Join(delimiter, cells.Select(Escape)));
+
+        string Escape(string value)
+        {
+            // Ayraç, tırnak veya satır sonu içeren hücreler tırnaklanır (RFC 4180).
+            if (!value.Contains(delimiter, StringComparison.Ordinal) &&
+                !value.Contains('"') && !value.Contains('\n') && !value.Contains('\r'))
+                return value;
+
+            return '"' + value.Replace("\"", "\"\"") + '"';
+        }
+
+        Line(AppTitle);
+        Line("Finansal Rapor", FormatDateRange(report));
+
+        var filterNote = BuildFilterNote(report);
+        if (!string.IsNullOrEmpty(filterNote)) Line(filterNote);
+        sb.AppendLine();
+
+        Line("Para Birimi Özeti");
+        Line("Para Birimi", "Toplam Giriş", "Toplam Çıkış", "Net Bakiye", "İşlem Adedi");
+        foreach (var cs in report.CurrencySummaries)
+            Line(cs.CurrencyDisplay, cs.TotalInflow.ToString("N2"), cs.TotalOutflow.ToString("N2"),
+                 cs.NetBalance.ToString("N2"), cs.TransactionCount.ToString());
+        sb.AppendLine();
+
+        Line("İşlem Türü Bazında Toplam");
+        Line("İşlem Türü",
+             "TL Borç", "TL Alacak", "TL Adet",
+             "USD Borç", "USD Alacak", "USD Adet",
+             "EUR Borç", "EUR Alacak", "EUR Adet");
+
+        foreach (var ts in report.TransactionTypeSummaries)
+        {
+            ExtractAmounts(ts,
+                out var tryBorc, out var tryAlacak, out var tryCnt,
+                out var usdBorc, out var usdAlacak, out var usdCnt,
+                out var eurBorc, out var eurAlacak, out var eurCnt);
+
+            Line(ts.TypeDisplay,
+                 tryBorc.ToString("N2"), tryAlacak.ToString("N2"), tryCnt.ToString(),
+                 usdBorc.ToString("N2"), usdAlacak.ToString("N2"), usdCnt.ToString(),
+                 eurBorc.ToString("N2"), eurAlacak.ToString("N2"), eurCnt.ToString());
+        }
+
+        if (report.TransactionDetails is { Count: > 0 })
+        {
+            sb.AppendLine();
+            Line("İşlem Detayları");
+            Line("Tarih", "Açıklama", "İşlem Türü", "Para Birimi", "Borç", "Alacak", "Bakiye");
+
+            foreach (var d in report.TransactionDetails)
+                Line(d.TransactionDate.ToString("dd.MM.yyyy"), d.Description, d.TypeDisplay,
+                     d.CurrencyDisplay, d.Borc.ToString("N2"), d.Alacak.ToString("N2"),
+                     d.Balance.ToString("N2"));
+        }
+
+        return sb.ToString();
     }
 
     private static string BuildFilterNote(ReportDto report)

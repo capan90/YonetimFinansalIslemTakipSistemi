@@ -74,6 +74,9 @@ public partial class ShellWindow : Window
         // Kabuk kullanıcının uygulamayı sabitlerken gördüğü pencere olduğu için asıl damga burada.
         Common.TaskbarIdentity.Apply(this);
 
+        // Ekran kilidi — süre kullanıcı ayarından okunur; 0 ise hiçbir şey kurulmaz.
+        InitializeLock();
+
         // Pencere X ile kapatılırsa da açık ekranlara söz hakkı verilir;
         // kaydedilmemiş değişiklik sessizce kaybolmasın.
         Closing += OnClosing;
@@ -146,7 +149,6 @@ public partial class ShellWindow : Window
         ToolLogFolder.Visibility = Show(canManage || canHelp);
 
         ToolCheckUpdates.Visibility = Show(canHelp);
-        ToolPersonalMail.Visibility = Show(canHelp);
 
         // Harf Duyarlılığı ve Çıkış her kullanıcıda görünür — kapı yok.
     }
@@ -159,8 +161,19 @@ public partial class ShellWindow : Window
     private void OpenMailSettings_Click(object sender, RoutedEventArgs e)
         => new Settings.MailSettingsWindow(_services, isPersonal: false) { Owner = this }.ShowDialog();
 
-    private void OpenPersonalMailSettings_Click(object sender, RoutedEventArgs e)
-        => new Settings.MailSettingsWindow(_services, isPersonal: true) { Owner = this }.ShowDialog();
+    // KİŞİSEL MAIL AKIŞI MENÜDEN KALDIRILDI (1.0.1.4).
+    //
+    // "Mail Ayarlarım" kullanıcıya "Mail Ayarları" ile AYNI ekranı ve aynı alanları
+    // gösteriyordu; ayrım yalnızca yazılan ayar anahtarındaydı (UserMail:<id>: vs Mail:)
+    // ve ekranda hiçbir işaret yoktu. Aynı şeyi iki menüden göstermemek için giriş
+    // kaldırıldı.
+    //
+    // KOD YOLU SİLİNMEDİ: MailSettingsWindow'un isPersonal parametresi ve
+    // MailSettingsService.GetAsync()'in "kişisel varsa onu tercih et" davranışı
+    // duruyor. Silinseydi, daha önce kişisel ayar kaydetmiş bir kullanıcının
+    // gönderici hesabı sessizce değişirdi. Üretimde kişisel kaydı olan kullanıcı
+    // var mı doğrulanamadı (DB sorgusu izin katmanınca engellendi) — bu yüzden
+    // veri yolu olduğu gibi bırakıldı ve karar rapora yazıldı.
 
     private void OpenAppearanceSettings_Click(object sender, RoutedEventArgs e)
         => new Settings.AppearanceSettingsWindow(_services) { Owner = this }.ShowDialog();
@@ -417,7 +430,11 @@ public partial class ShellWindow : Window
     /// </summary>
     private void OpenTextCaseSettings_Click(object sender, RoutedEventArgs e)
     {
-        new Settings.TextCaseSettingsWindow(_services) { Owner = this }.ShowDialog();
+        var saved = new Settings.TextCaseSettingsWindow(_services) { Owner = this }.ShowDialog();
+
+        // Kilit süresi MEVCUT oturumda anında geçerli olsun; kullanıcı ayarı
+        // değiştirip yeniden giriş yapmak zorunda kalmasın.
+        if (saved == true) _ = ReloadLockSettingsAsync();
     }
 
     // ── Çıkış ─────────────────────────────────────────────────────────────

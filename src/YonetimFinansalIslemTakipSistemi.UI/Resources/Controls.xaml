@@ -1262,6 +1262,14 @@
         <Setter Property="BorderThickness"  Value="1"/>
         <Setter Property="MinHeight"        Value="28"/>
         <Setter Property="FocusVisualStyle" Value="{DynamicResource AppFocusVisual}"/>
+
+        <!-- Kısa yazımlar (b/d/y, ayın günü) ve sağ tık önerileri TÜM tarih
+             alanlarında geçerli olsun diye örtük stile bağlanır; her ekrana tek
+             tek eklemek gerekmez, yeni alanlar da kendiliğinden kazanır. -->
+        <Setter Property="common:DateInput.Enabled" Value="True"/>
+        <Setter Property="ToolTip"
+                Value="Kısayol: b=bugün, d=dün, y=yarın, ab=ayın başı, as=ayın sonu. Sağ tık ile de seçebilirsiniz."/>
+
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DatePicker}">

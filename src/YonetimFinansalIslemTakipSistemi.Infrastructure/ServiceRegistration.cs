@@ -72,6 +72,9 @@ public static class ServiceRegistration
 
         // Uygulama ayarları
         services.AddScoped<IApplicationSettingRepository, ApplicationSettingRepository>();
+
+        // Rapor şablonları (rapor türü + filtre kombinasyonu) — ortak kullanılır
+        services.AddScoped<IReportTemplateRepository, ReportTemplateRepository>();
         // AES-256: tüm makineler + tüm Windows kullanıcıları aynı anahtarı paylaşır
         services.AddSingleton<ISecretProtector, AesSecretProtector>();
         services.AddSingleton<IMailSettingsService, MailSettingsService>();

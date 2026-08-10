@@ -34,6 +34,48 @@ public class LoginViewModel : INotifyPropertyChanged
         set { _errorMessage = value; OnPropertyChanged(); }
     }
 
+    // ── Alan bazlı hatalar ─────────────────────────────────────────────────
+    //
+    // Hata mesajı, HANGİ ALANLA ilgiliyse onun altında görünür ve o alan
+    // kırmızı çerçeveyle işaretlenir. Formun altındaki tek satır, hangi alanı
+    // düzeltmesi gerektiğini kullanıcıya söylemiyordu.
+
+    private string? _userNameError;
+    private string? _passwordError;
+
+    public string? UserNameError
+    {
+        get => _userNameError;
+        private set { _userNameError = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasUserNameError)); }
+    }
+
+    public string? PasswordError
+    {
+        get => _passwordError;
+        private set { _passwordError = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasPasswordError)); }
+    }
+
+    public bool HasUserNameError => !string.IsNullOrEmpty(_userNameError);
+    public bool HasPasswordError => !string.IsNullOrEmpty(_passwordError);
+
+    /// <summary>
+    /// Oturumu açık tutma tercihi — yalnızca KULLANICI ADI hatırlanır, şifre asla.
+    /// Yerel tercih dosyasında saklanır; merkezî veritabanına yazılmaz.
+    /// </summary>
+    public bool RememberMe
+    {
+        get => _rememberMe;
+        set { _rememberMe = value; OnPropertyChanged(); }
+    }
+    private bool _rememberMe = true;
+
+    private void ClearErrors()
+    {
+        UserNameError = null;
+        PasswordError = null;
+        ErrorMessage  = null;
+    }
+
     /// <summary>
     /// Başarılı girişte tetiklenir; App.xaml.cs bu callback'i dinleyerek MainWindow'u açar.
     /// Func&lt;Task&gt; — LoginWindow burada username'i await ile kaydeder, ardından DialogResult=true.
@@ -56,19 +98,19 @@ public class LoginViewModel : INotifyPropertyChanged
 
     private async Task ExecuteLoginAsync()
     {
+        ClearErrors();
+
+        // İki alan da BİRLİKTE denetlenir: kullanıcı önce birini, sonra diğerini
+        // düzeltmek için iki kez denemek zorunda kalmasın.
         if (string.IsNullOrWhiteSpace(UserName))
-        {
-            ErrorMessage = "Kullanıcı adı boş olamaz.";
-            return;
-        }
+            UserNameError = "Kullanıcı adını girin.";
 
         if (string.IsNullOrWhiteSpace(Password))
-        {
-            ErrorMessage = "Şifre boş olamaz.";
-            return;
-        }
+            PasswordError = "Şifrenizi girin.";
 
-        ErrorMessage = null;
+        if (HasUserNameError || HasPasswordError)
+            return;
+
         var result = await _authService.AuthenticateAsync(UserName, Password);
 
         if (result.Success)
@@ -85,7 +127,12 @@ public class LoginViewModel : INotifyPropertyChanged
         }
         else
         {
-            ErrorMessage = result.ErrorMessage;
+            // Kimlik doğrulama hatası hangi alandan geldiği söylenemez (hangisinin
+            // yanlış olduğunu bildirmek saldırgana bilgi verir). Mesaj şifre alanının
+            // altında gösterilir ve İKİ alan da işaretlenir — kullanıcı ikisini de
+            // gözden geçirsin.
+            PasswordError = result.ErrorMessage ?? "Kullanıcı adı veya şifre hatalı.";
+            UserNameError = " ";   // yalnızca çerçeveyi işaretler, ikinci bir metin yazmaz
         }
     }
 

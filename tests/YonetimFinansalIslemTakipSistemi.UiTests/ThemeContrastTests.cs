@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 
@@ -147,6 +149,38 @@ public class ThemeContrastTests
 
         Assert.True(failures.Count == 0,
             $"{failures.Count} kontrast ihlali:{Environment.NewLine}" + string.Join(Environment.NewLine, failures));
+    }
+
+    /// <summary>
+    /// DEVRE DIŞI ÇİFTİ BÖLÜNEMEZ.
+    ///
+    /// Buton stilleri devre dışı kalınca zemini Theme.DisabledBackground'a
+    /// çeviriyor ama yazı rengini olduğu gibi bırakıyordu. Açık temada fark
+    /// edilmiyordu (OnPrimary = beyaz); koyu temada OnPrimary koyu lacivert
+    /// olduğu için #0F172A / #475569 = 2,36:1 — devre dışı düğme okunmuyordu.
+    ///
+    /// Renk ölçümü tek başına yakalayamaz: yukarıdaki çift listesi hangi
+    /// ikilinin gerçekten EKRANDA buluştuğunu bilmez. Bu yüzden kural
+    /// işaretlemede sınanır: zemini devre dışı yüzeyine çeviren her tetikleyici
+    /// ön planı da o yüzeyin eşine (Theme.OnDisabled) çevirmeli.
+    /// </summary>
+    [Fact]
+    public void Devre_disi_zemin_ve_yazi_birlikte_donuyor()
+    {
+        var markup = File.ReadAllText(
+            Path.Combine(UiSourceLocator.UiProjectDirectory, "Resources", "AppStyles.xaml"), Encoding.UTF8);
+
+        var eksik = Regex.Matches(markup,
+                @"<Trigger\s+Property=""IsEnabled""\s+Value=""False"">(?<body>.*?)</Trigger>",
+                RegexOptions.Singleline)
+            .Select(m => m.Groups["body"].Value)
+            .Where(body => body.Contains("Theme.DisabledBackground", StringComparison.Ordinal))
+            .Where(body => !body.Contains("Theme.OnDisabled", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.True(eksik.Count == 0,
+            $"{eksik.Count} stil devre dışı zeminine geçerken yazı rengini bırakıyor — " +
+            "Theme.OnDisabled da verilmeli.");
     }
 
     /// <summary>

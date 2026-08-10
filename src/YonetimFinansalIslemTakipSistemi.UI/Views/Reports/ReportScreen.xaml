@@ -1,6 +1,7 @@
 <UserControl x:Class="YonetimFinansalIslemTakipSistemi.UI.Views.Reports.ReportScreen"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:YonetimFinansalIslemTakipSistemi.UI.Views.Reports"
              Background="{DynamicResource Theme.AppBackground}">
 
     <DockPanel Margin="12">
@@ -11,18 +12,44 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Satır 1: Tarih + Yenile/Önizle butonları -->
+                <!-- Satır 1: Tarih + Dışa Aktar/Yenile -->
                 <DockPanel Grid.Row="0" Margin="0,0,0,6">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Content="Önizle"
-                                Width="80"
+                        <!-- ÖNİZLEME ayrı pencerede açılır. Sağ panelde canlı önizleme
+                             denendi ve rapor çalışma alanını daralttığı için geri alındı. -->
+                        <Button Content="Önizleme"
+                                Width="90"
                                 Margin="0,0,6,0"
                                 Style="{StaticResource SecondaryButton}"
                                 IsEnabled="{Binding HasReport}"
-                                ToolTip="Raporu önizleme penceresinde gösterir; PDF ve Excel kaydetme seçeneği sunar."
+                                ToolTip="Raporu ayrı bir pencerede, çıktıyla aynı görünümde gösterir."
                                 Click="Preview_Click"/>
+
+                        <!-- TEK DÜĞME + AÇILIR MENÜ: dört biçim tek yerden.
+                             Menu kullanılıyor çünkü açılır oku ve klavye gezinmesini
+                             kendisi getirir; ayrı bir popup mantığı yazmak gerekmez.
+
+                             ÖNİZLEMEDEN BAĞIMSIZDIR: dışa aktarmak için önizleme
+                             açmak gerekmez; menü her zaman burada durur. -->
+                        <Menu Background="Transparent"
+                              VerticalAlignment="Center"
+                              Margin="0,0,6,0"
+                              IsEnabled="{Binding HasReport}">
+                            <MenuItem Header="Dışa Aktar"
+                                      Style="{StaticResource ExportMenu}"
+                                      AutomationProperties.Name="Dışa Aktar"
+                                      ToolTip="Raporu PDF, Excel veya CSV olarak kaydeder ya da panoya kopyalar.">
+                                <MenuItem Header="PDF olarak kaydet"   Click="ExportPdf_Click"/>
+                                <MenuItem Header="Excel olarak kaydet" Click="ExportExcel_Click"/>
+                                <MenuItem Header="CSV olarak kaydet"   Click="ExportCsv_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Panoya kopyala"      Click="CopyToClipboard_Click"/>
+                            </MenuItem>
+                        </Menu>
                         <Button Content="Yenile"
                                 Width="80"
                                 ToolTip="Seçili filtreler ile raporu yeniden yükler."
@@ -68,6 +95,67 @@
                               IsChecked="{Binding ShowTransactionDetails, Mode=TwoWay}"
                               VerticalAlignment="Center" Margin="0,0,0,0"/>
                 </WrapPanel>
+
+                <!-- Satır 3: Rapor şablonları.
+                     Şablon = rapor türü + filtre kombinasyonu, adıyla saklanır.
+                     TÜM KULLANICILAR ORTAK KULLANIR; bu yüzden kaydetme ve silme
+                     onay ister (bkz. ReportViewModel). -->
+                <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemHeight="30" Margin="0,6,0,0">
+                    <Label Content="Şablon:" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding Templates}"
+                              SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                              DisplayMemberPath="Name"
+                              Width="200" Margin="0,0,6,0"
+                              AutomationProperties.Name="Kayıtlı rapor şablonu"
+                              ToolTip="Kayıtlı bir filtre kombinasyonunu seçer. Filtreler uygulanır; raporu getirmek için Yenile deyin."/>
+
+                    <TextBox Text="{Binding TemplateName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Width="160" Margin="0,0,6,0"
+                             VerticalContentAlignment="Center"
+                             AutomationProperties.Name="Şablon adı"
+                             ToolTip="Bu filtre kombinasyonunu hangi adla kaydetmek istediğinizi yazın."/>
+
+                    <Button Content="Şablonu Kaydet"
+                            Margin="0,0,6,0" Padding="10,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding SaveTemplateCommand}"
+                            ToolTip="Ekrandaki filtreleri bu adla kaydeder. Tüm kullanıcılar bu şablonu görür."/>
+
+                    <Button Content="Sil"
+                            Padding="10,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding DeleteTemplateCommand}"
+                            IsEnabled="{Binding HasSelectedTemplate}"
+                            ToolTip="Seçili şablonu siler. Şablon tüm kullanıcılar tarafından kullanılır."/>
+                </WrapPanel>
+
+                <!-- Satır 4: Raporda gösterilecek künye bilgileri.
+                     Seçim hem ÖNİZLEMEYE hem PDF/Excel çıktısına aynı şekilde
+                     uygulanır; şablon kaydedilirse onunla birlikte saklanır
+                     (ayrı bir tercih sistemi kurulmadı). -->
+                <WrapPanel Grid.Row="3" Orientation="Horizontal" ItemHeight="26" Margin="0,6,0,0">
+                    <Label Content="Raporda Gösterilecek Bilgiler:" VerticalAlignment="Center"/>
+
+                    <CheckBox Content="Logo"
+                              IsChecked="{Binding ShowLogo, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Rapor başlığındaki kurum logosu."/>
+
+                    <CheckBox Content="Oluşturan"
+                              IsChecked="{Binding ShowGeneratedBy, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Raporu alan kullanıcının adı."/>
+
+                    <CheckBox Content="Rapor Tarihi"
+                              IsChecked="{Binding ShowGeneratedAt, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Raporun oluşturulduğu tarih ve saat."/>
+
+                    <CheckBox Content="Tarih / Filtre Dönemi"
+                              IsChecked="{Binding ShowPeriod, Mode=TwoWay}"
+                              VerticalAlignment="Center"
+                              ToolTip="Filtrede seçtiğiniz tarih aralığı."/>
+                </WrapPanel>
             </Grid>
         </GroupBox>
 
@@ -78,6 +166,9 @@
                    Style="{StaticResource ErrorStrip}"/>
 
         <!-- Scroll ile içerik -->
+        <!-- Rapor içeriği tüm genişliği kullanır. Önizleme ayrı pencerede açılır;
+             sağ panelde canlı önizleme denendi ve çalışma alanını daralttığı için
+             geri alındı (1.0.1.4 manuel test bulgusu). -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
 

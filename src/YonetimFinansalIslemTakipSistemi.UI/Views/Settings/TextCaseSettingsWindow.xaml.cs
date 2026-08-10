@@ -25,8 +25,9 @@ public partial class TextCaseSettingsWindow : Window
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         var handler = _services.GetRequiredService<GetUserPreferenceHandler>();
-        var current = await handler.HandleAsync();
-        SelectPreference(current);
+
+        SelectPreference(await handler.HandleAsync());
+        SelectLockTimeout(await handler.GetLockTimeoutMinutesAsync());
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
@@ -50,9 +51,24 @@ public partial class TextCaseSettingsWindow : Window
             return;
         }
 
+        // Kilit süresi AYRI kaydedilir: iki ayar bağımsızdır ve biri başarısız
+        // olduğunda diğerinin kaydı geri alınmaz.
+        var lockMinutes = int.TryParse((LockTimeoutCombo.SelectedItem as ComboBoxItem)?.Tag as string, out var m)
+            ? m
+            : 0;
+
+        var lockResult = await handler.SaveLockTimeoutAsync(lockMinutes);
+
+        if (!lockResult.Success)
+        {
+            SaveButton.IsEnabled = true;
+            _dialogService.ShowError(lockResult.ErrorMessage ?? "Ekran kilidi ayarı kaydedilemedi.");
+            return;
+        }
+
         // Başarı mesajı kısaca gösterilir, ardından pencere otomatik kapanır
         // (CargoNotificationPreviewWindow ile aynı desen)
-        StatusText.Text       = "Harf duyarlılığı ayarı kaydedildi.";
+        StatusText.Text       = "Ayarlar kaydedildi.";
         StatusText.Visibility = Visibility.Visible;
         await Task.Delay(800);
         DialogResult = true;
@@ -71,5 +87,26 @@ public partial class TextCaseSettingsWindow : Window
             }
         }
         PreferenceCombo.SelectedIndex = 0; // fallback: Olduğu Gibi
+    }
+
+    /// <summary>
+    /// Kayıtlı süre listede yoksa (elle başka bir değer girilmişse) EN YAKIN
+    /// seçenek değil "Kapalı" gösterilmez — kullanıcının ayarını yanlış yansıtmamak
+    /// için listeye eklenir ve seçilir.
+    /// </summary>
+    private void SelectLockTimeout(int minutes)
+    {
+        foreach (ComboBoxItem item in LockTimeoutCombo.Items)
+        {
+            if (item.Tag as string == minutes.ToString())
+            {
+                LockTimeoutCombo.SelectedItem = item;
+                return;
+            }
+        }
+
+        var custom = new ComboBoxItem { Content = $"{minutes} dakika", Tag = minutes.ToString() };
+        LockTimeoutCombo.Items.Add(custom);
+        LockTimeoutCombo.SelectedItem = custom;
     }
 }

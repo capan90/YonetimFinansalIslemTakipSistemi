@@ -5,7 +5,9 @@ using System.Windows.Data;
 using System.Windows.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
+using Serilog;
 using YonetimFinansalIslemTakipSistemi.Application.Features.CashTransactions.Queries.GetCashTransactions;
+using YonetimFinansalIslemTakipSistemi.Application.Features.CashTransactions.Queries.GetConsolidatedBalance;
 using YonetimFinansalIslemTakipSistemi.Application.Features.CashTransactions.Queries.GetCurrentBalances;
 using YonetimFinansalIslemTakipSistemi.Domain.Enums;
 using YonetimFinansalIslemTakipSistemi.UI.Common;
@@ -48,11 +50,17 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
     private decimal _usdBalance;
     private decimal _eurBalance;
 
-    public CashTransactionListViewModel(GetCashTransactionsHandler handler, GetCurrentBalancesHandler balanceHandler)
+    private readonly GetConsolidatedBalanceHandler _consolidatedHandler;
+
+    public CashTransactionListViewModel(
+        GetCashTransactionsHandler    handler,
+        GetCurrentBalancesHandler     balanceHandler,
+        GetConsolidatedBalanceHandler consolidatedHandler)
     {
-        _handler        = handler;
-        _balanceHandler = balanceHandler;
-        FilterCommand   = new RelayCommand(async () => await LoadTransactionsAsync());
+        _handler             = handler;
+        _balanceHandler      = balanceHandler;
+        _consolidatedHandler = consolidatedHandler;
+        FilterCommand        = new RelayCommand(async () => await LoadTransactionsAsync());
         UpdateBalanceColumnVisibility();
     }
 
@@ -122,6 +130,51 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
     {
         get => _usdBalance;
         private set { _usdBalance = value; OnPropertyChanged(); }
+    }
+
+    // ── Konsolide varlık ───────────────────────────────────────────────────
+    //
+    // Üç ayrı bakiyeye bakıp kafadan toplamak mümkün değildi. Bu rakam TL
+    // KARŞILIĞIDIR; hangi kurla ve hangi tarihli kurla çevrildiği açıkça yazılır,
+    // çünkü kur değişince bu sayı da değişir ve kullanıcı bunu bilmelidir.
+
+    private decimal   _consolidatedTotal;
+    private string?   _consolidatedNote;
+
+    public decimal ConsolidatedTotal
+    {
+        get => _consolidatedTotal;
+        private set { _consolidatedTotal = value; OnPropertyChanged(); }
+    }
+
+    /// <summary>Hangi kurla çevrildiği ya da hangi kurun eksik olduğu.</summary>
+    public string? ConsolidatedNote
+    {
+        get => _consolidatedNote;
+        private set { _consolidatedNote = value; OnPropertyChanged(); }
+    }
+
+    private async Task LoadConsolidatedAsync()
+    {
+        try
+        {
+            var result = await _consolidatedHandler.HandleAsync();
+
+            ConsolidatedTotal = result.TotalInTry;
+
+            ConsolidatedNote = result.IsComplete
+                ? result.RateDate is null
+                    ? "Yalnızca TL bakiyesi"
+                    : $"{result.RateDate:dd.MM.yyyy} tarihli döviz alış kuruyla"
+                : $"{string.Join(" ve ", result.MissingRates)} kuru girilmediği için bu tutar EKSİK";
+        }
+        catch (Exception ex)
+        {
+            // Toplam hesaplanamazsa YANLIŞ bir rakam göstermektense hiç gösterme.
+            Log.Warning(ex, "Konsolide varlık hesaplanamadı");
+            ConsolidatedTotal = 0m;
+            ConsolidatedNote  = "Toplam hesaplanamadı";
+        }
     }
 
     public decimal EurBalance
@@ -317,6 +370,8 @@ public class CashTransactionListViewModel : INotifyPropertyChanged
         TlBalance  = balances.TlBalance;
         UsdBalance = balances.UsdBalance;
         EurBalance = balances.EurBalance;
+
+        await LoadConsolidatedAsync();
 
         // ObservableCollection güncellenirken UI binding kesin tetiklensin.
         OnPropertyChanged(nameof(Transactions));

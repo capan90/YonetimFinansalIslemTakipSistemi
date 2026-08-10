@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace YonetimFinansalIslemTakipSistemi.UiTests;
 
@@ -32,6 +33,17 @@ public static class UiSourceLocator
 
     public static string Relative(string path) =>
         Path.GetRelativePath(UiProjectDirectory, path).Replace('\\', '/');
+
+    /// <summary>
+    /// İşaretlemenin kendisi — XML yorumları çıkarılmış hâli.
+    ///
+    /// "Şu menü girişi artık yok" testleri dosya metnini tarar. Girişin neden
+    /// kaldırıldığını anlatan yorum, doğal olarak kaldırılan girişin ADINI
+    /// taşır; test kendi gerekçesine takılıyordu. Aranan şey işaretleme,
+    /// gerekçe metni değil.
+    /// </summary>
+    public static string MarkupOnly(string xaml) =>
+        Regex.Replace(xaml, "<!--.*?-->", string.Empty, RegexOptions.Singleline);
 
     private static bool IsBuildArtifact(string path)
     {

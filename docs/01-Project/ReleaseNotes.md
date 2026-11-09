@@ -4,6 +4,28 @@ En son sürüm üstte. Her sürüm `v1.0.0.xx` formatındadır.
 
 ---
 
+## v1.0.1.5 (2026-11-09) — Düzenlenebilir Mail Taslağı, HTML Mail
+
+> **Migration içermez.** Değişiklikler mail gönderimi ve Mail Hazırla ekranıyla sınırlıdır.
+
+**Eklendi:**
+- **Mail Hazırla** ekranında mesaj metni artık **düzenlenebilir taslak**: kullanıcı
+  göndermeden önce metni silebilir, değiştirebilir, yeni metin ekleyebilir. Gönderilen ve
+  "Kopyala" ile alınan metin kutudaki son hâlidir. Metin tamamen boşsa mail gönderilmez.
+- Kargo bildirim maili **HTML** olarak gider: yazı 12pt (Outlook varsayılanı 11pt), takip
+  linki tıklanabilir. HTML göstermeyen istemciler için düz metin alternatifi korunur.
+
+**Düzeltildi:**
+- Gönderim hatası sonrası "Mail Gönder" butonu ikonunu kaybedip metne dönüşüyordu.
+
+**Teknik:**
+- `MailHtmlFormatter` — düz metin → HTML (encode + link); mail `multipart/alternative`.
+- `csproj` `AssemblyVersion` ve pubxml `PublishVersion` 1.0.1.5'e senkronlandı
+  (1.0.1.3 / 1.0.1.2'de geride kalmışlardı; yayın sürümü publish script parametresinden gelir).
+- Test: 1099 (312 çekirdek + 787 UI). Build: 0 hata / 0 uyarı.
+
+---
+
 ## Yayımlanmamış — Koyu Tema Üretime Hazır
 
 > **Sürüm numarası henüz artırılmadı.** `AssemblyVersion` `1.0.1.2` olarak duruyor.

@@ -306,9 +306,19 @@
             </StackPanel>
         </Border>
 
-        <!-- Mesaj metni — her iki modda salt okunur -->
+        <!-- Taslak düzenleme ipucu — yalnızca mail modunda görünür -->
+        <TextBlock x:Name="DraftHintBlock"
+                   DockPanel.Dock="Top"
+                   Text="Mail metni düzenlenebilir — göndermeden önce silebilir, değiştirebilir veya yeni metin ekleyebilirsiniz."
+                   Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Theme.LabelText}"
+                   TextWrapping="Wrap" Margin="0,0,0,4"
+                   Visibility="Collapsed"/>
+
+        <!-- Mesaj metni — WhatsApp modunda salt okunur; mail modunda düzenlenebilir taslak.
+             Gönderimde/kopyalamada kutudaki güncel metin kullanılır. -->
         <TextBox x:Name="MessageBodyBox"
-                 IsReadOnly="True" AcceptsReturn="True"
+                 IsReadOnly="True" AcceptsReturn="True" AcceptsTab="False"
+                 SpellCheck.IsEnabled="False"
                  TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                  FontFamily="Segoe UI" FontSize="14"
                  Background="{DynamicResource Theme.SurfaceSubtle}" BorderBrush="{DynamicResource Theme.InputBorder}" BorderThickness="1"

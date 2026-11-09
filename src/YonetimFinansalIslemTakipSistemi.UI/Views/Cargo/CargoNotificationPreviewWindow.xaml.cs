@@ -101,6 +101,13 @@ public partial class CargoNotificationPreviewWindow : Window
         MailFieldsPanel.Visibility = Visibility.Visible;
         MailSendButton.Visibility  = Visibility.Visible;
 
+        // Mail gövdesi düzenlenebilir taslaktır: kullanıcı şablon metni göndermeden önce
+        // değiştirebilir. Gönderilen metin _model'den değil kutudan okunur.
+        MessageBodyBox.IsReadOnly  = false;
+        // Dinamik referans: tema değişiminde arka plan da güncellenir
+        MessageBodyBox.SetResourceReference(BackgroundProperty, "Theme.Surface");
+        DraftHintBlock.Visibility  = Visibility.Visible;
+
         // Rehber alanları biraz yer kapladığından pencere yükseltilir
         Height = 700;
 
@@ -347,8 +354,10 @@ public partial class CargoNotificationPreviewWindow : Window
 
     private void CopyButton_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_model?.MessageBody)) return;
-        Clipboard.SetText(_model.MessageBody);
+        // Mail modunda kullanıcı düzenlemiş olabilir — kutudaki güncel metin kopyalanır
+        var text = MessageBodyBox.Text;
+        if (string.IsNullOrWhiteSpace(text)) return;
+        Clipboard.SetText(text);
         _dialogService.ShowInfo("Mesaj panoya kopyalandı.", "Kopyalandı");
     }
 
@@ -459,17 +468,27 @@ public partial class CargoNotificationPreviewWindow : Window
             return;
         }
 
-        MailSendButton.IsEnabled = false;
-        MailSendButton.Content   = "⏳ Mail Gönderiliyor...";
+        // Kullanıcının düzenlediği taslak gönderilir; tamamen silinmişse boş mail gitmez
+        var body = MessageBodyBox.Text;
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            _dialogService.ShowWarning("Mail metni boş. Lütfen göndermeden önce bir metin yazın.", "Mail Metni Boş");
+            MessageBodyBox.Focus();
+            return;
+        }
+
+        // Butonun ikon+metin içeriği korunur; gönderim sırasında yalnızca kilitlenir
+        MailSendButton.IsEnabled  = false;
+        MessageBodyBox.IsReadOnly = true;
 
         var mailSender       = _services.GetRequiredService<ICargoMailSenderService>();
         var subject          = SubjectTextBox.Text.Trim();
-        var (success, error) = await mailSender.SendAsync(to, cc, subject, _model.MessageBody);
+        var (success, error) = await mailSender.SendAsync(to, cc, subject, body);
 
         if (!success)
         {
-            MailSendButton.IsEnabled = true;
-            MailSendButton.Content   = "📧 Mail Gönder";
+            MailSendButton.IsEnabled  = true;
+            MessageBodyBox.IsReadOnly = false;
             // Teknik detay log dosyasına yazılır; kullanıcıya kısa ve anlaşılır mesaj gösterilir
             _dialogService.ShowError(BuildMailErrorMessage(error), "Mail Gönderilemedi");
             return;

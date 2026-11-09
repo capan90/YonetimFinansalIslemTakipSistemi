@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
 using Microsoft.Extensions.Logging;
+using YonetimFinansalIslemTakipSistemi.Application.Common;
 using YonetimFinansalIslemTakipSistemi.Application.Interfaces.Services;
 
 namespace YonetimFinansalIslemTakipSistemi.Infrastructure.Services;
@@ -50,9 +53,15 @@ public class CargoSmtpMailSenderService : ICargoMailSenderService
             // noktalı virgülle geçmek bazı SMTP sunucularında sessizce tek alıcıya düşüyordu.
             foreach (var address in to) mail.To.Add(new MailAddress(address));
             foreach (var address in cc) mail.CC.Add(new MailAddress(address));
-            mail.Subject    = subject;
-            mail.Body       = body;
-            mail.IsBodyHtml = false;
+            mail.Subject         = subject;
+            mail.SubjectEncoding = Encoding.UTF8;
+
+            // multipart/alternative: önce düz metin, sonra HTML. İstemci desteklediği en zengin
+            // görünümü (son ekleneni) seçer; HTML ile font boyutu bizim kontrolümüzde olur.
+            mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+                body, Encoding.UTF8, MediaTypeNames.Text.Plain));
+            mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+                MailHtmlFormatter.ToHtml(body), Encoding.UTF8, MediaTypeNames.Text.Html));
 
             using var client = new SmtpClient(settings.SmtpHost, settings.SmtpPort)
             {
